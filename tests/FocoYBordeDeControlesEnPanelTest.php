@@ -264,3 +264,77 @@ it('el anillo de foco se distingue del fondo del botón primario: 3:1 directo, o
 
     expect($fallos)->toBe([], implode(' · ', $fallos));
 });
+
+it('la casilla y el botón de radio en reposo toman su límite del token de borde de campo', function () {
+    $capa = fbcReglas(fbcCapa(fbcHoja()));
+
+    foreach (["input[type='checkbox'].fi-checkbox-input" => 'casilla', "input[type='radio'].fi-radio-input" => 'botón de radio'] as $base => $nombre) {
+        $selectores = [];
+        $cuerpos = '';
+
+        foreach ($capa as [$selector, $cuerpo]) {
+            foreach (fbcSelectores($selector) as $uno) {
+                if (str_starts_with($uno, $base) && str_contains($cuerpo, '--tw-ring-color')) {
+                    $selectores[] = $uno;
+                    $cuerpos .= $cuerpo.';';
+                }
+            }
+        }
+
+        expect($selectores)->not->toBe([],
+            "La {$nombre} no redefine su anillo en @layer components: sigue con el gris de Filament, 1,25:1 en claro y 1,65:1 en oscuro (1.4.11 pide 3:1).");
+        expect(str_contains($cuerpos, '--tw-ring-color:var(--muni-field-border)'))->toBeTrue(
+            "La {$nombre} no usa --muni-field-border para su límite.");
+        // Dentro de una capa, `!important` le ganaría hasta a las utilidades.
+        expect(str_contains($cuerpos, '!important'))->toBeFalse("El límite de la {$nombre} lleva !important dentro de la capa.");
+
+        // Solo en reposo: marcada, con foco, inválida y deshabilitada conservan
+        // el color que les da Filament (primario, anillo de foco, peligro, atenuado).
+        foreach ($selectores as $uno) {
+            foreach ([':checked', ':focus', ':disabled', '.fi-invalid'] as $estado) {
+                expect((bool) preg_match('/:not\([^)]*'.preg_quote($estado, '/').'/', $uno))->toBeTrue(
+                    "«{$uno}» no excluye {$estado}: le cambiaría el color a un estado que no es reposo.");
+            }
+        }
+    }
+
+    // Fuera de la capa no queda nada que pise el anillo de la casilla.
+    foreach (fbcReglas(fbcSinCapa(fbcHoja())) as [$selector, $cuerpo]) {
+        if (preg_match('/\.fi-(checkbox|radio)-input/', $selector)) {
+            expect(str_contains($cuerpo, '--tw-ring-color'))->toBeFalse(
+                "«{$selector}» fija el anillo sin capa: ninguna utilidad ni estado de Filament podrá cambiarlo.");
+        }
+    }
+});
+
+it('el límite del campo y de la casilla llega a 3:1 en claro y en oscuro, también en la tarjeta de ingreso', function () {
+    $borde = fbcTokenPorRama('field-border');
+    $fallos = [];
+
+    foreach (fbcSuperficies() as $rama => $superficies) {
+        expect($borde[$rama])->not->toBeNull("No se pudo resolver --muni-field-border en {$rama}.");
+
+        // 1.4.11 pide 3:1 contra lo adyacente, que son dos cosas: lo de afuera
+        // (la superficie) y lo de adentro del control. Filament pinta el interior
+        // `bg-white` en claro y `dark:bg-white/5` en oscuro.
+        $adyacentes = $superficies;
+
+        if ($rama === 'claro') {
+            $adyacentes['interior (bg-white)'] = '#ffffff';
+        } else {
+            foreach ($superficies as $nombre => $fondo) {
+                $adyacentes["interior (white/5 sobre {$nombre})"] = fbcCompuesto('#ffffff', 0.05, $fondo);
+            }
+        }
+
+        foreach ($adyacentes as $nombre => $fondo) {
+            $ratio = ratioContraste((string) $borde[$rama], $fondo);
+
+            if ($ratio < 3.0) {
+                $fallos[] = sprintf('%s: borde %s sobre %s %s = %.2f:1', $rama, $borde[$rama], $nombre, $fondo, $ratio);
+            }
+        }
+    }
+
+    expect($fallos)->toBe([], implode(' · ', $fallos));
+});

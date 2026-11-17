@@ -358,6 +358,13 @@
        `components`: estas puntúan más, así que ganan aunque la hoja llegue antes. */
     .fi-input-wrp select.fi-select-input,
     .fi-input-wrp .fi-select-input .fi-select-input-btn { background-image:var(--muni-select-chevron); }
+    /* CASILLA Y BOTÓN DE RADIO (1.4.11): Filament dibuja su límite con un anillo
+       `ring-gray-950/10` (1,25:1 sobre el blanco) y `ring-white/20` en oscuro
+       (1,65:1). Mismo token que el borde del campo. Solo en reposo: marcada,
+       con foco, inválida o deshabilitada conserva el color de Filament. Puntúa
+       0,3,1 contra el 0,2,1 de Filament, así que gana aunque la hoja llegue antes. */
+    input[type='checkbox'].fi-checkbox-input:not(:checked, :indeterminate, :focus, :disabled, .fi-invalid),
+    input[type='radio'].fi-radio-input:not(:checked, :focus, :disabled, .fi-invalid) { --tw-ring-color:var(--muni-field-border); }
     /* FOCO NO OCULTO BAJO LA BARRA (2.4.11): `.fi-topbar-ctn` es sticky y el que
        hace scroll es el documento. Sin esto, Shift+Tab dejaba el campo enfocado
        debajo de la barra. El margen extra deja ver la etiqueta y el anillo de
