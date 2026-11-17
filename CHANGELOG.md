@@ -12,6 +12,43 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+## [0.23.0] - 2026-11-17
+
+Sale como **0.23.0** y no como 0.22.2: cambia el aspecto del panel sin que nadie toque una línea
+(el botón con foco de teclado gana un anillo, la casilla y el botón de radio cambian de borde y,
+con puntero grueso, botones y campos pasan de 36 a 44 px). En 0.x eso es la segunda cifra: `^0.22`
+no cruza a 0.23 a propósito. El constraint de cada sistema pasa a `^0.23` y **hay que volver a
+publicar el tema del panel** (`php artisan vendor:publish --tag=muni-ui-filament --force`) y
+commitear `public/vendor/muni-ui/filament.css`. Nada renombra ni quita props, slots, clases ni
+eventos, y no hay tokens nuevos.
+
+Antes de subirla, lee [`docs/UPGRADE-0.23.0.md`](docs/UPGRADE-0.23.0.md).
+
+### Corregido
+
+- **El botón primario de Filament no mostraba el foco de teclado (WCAG 2.4.7).** Filament apaga el
+  contorno de `.fi-btn` y dibuja el foco con un anillo `box-shadow` dentro de sus capas; la sombra
+  decorativa que el tema pone sin capa en `.fi-btn.fi-color-primary` le ganaba. Medido en
+  `/admin/login` de dispositivos-graneros: al tabular hasta «Entrar», `outline` seguía en `none` y
+  `box-shadow` no cambiaba. Ahora todo `.fi-btn:focus-visible` lleva
+  `outline:2px solid var(--muni-focus)` separado 2 px, sin capa y con `!important`. Medido: anillo
+  claro `#355a63` 6,35–7,52:1 contra la página; oscuro `#7ccbe1` 8,18–10,22:1 contra la página y
+  4,11:1 contra el botón. En claro el anillo y el botón son el mismo petróleo (1:1): los separa el
+  hueco de 2 px del fondo, que mide 6,35–7,52:1 contra el botón.
+- **La casilla y el botón de radio de Filament no llegaban a 3:1 (WCAG 1.4.11).** Su límite era el
+  anillo `ring-gray-950/10` de Filament: 1,25:1 sobre blanco, y 1,65:1 en oscuro. En reposo usan
+  ahora `--muni-field-border` (claro `#90815b` 3,24–3,83:1; oscuro `#52899a` 3,31–4,81:1), en
+  `@layer components`. Marcada, con foco, inválida o deshabilitada conservan el color de Filament.
+
+### Cambiado
+
+- **Con puntero grueso (`@media (pointer:coarse)`), `.fi-btn`, `.fi-input`, `.fi-select-input` y el
+  botón de icono dentro de un campo miden 44 px** (`min-height:2.75rem`). Con mouse no cambia nada.
+  Los botones `fi-size-xs` y `fi-size-sm` quedan fuera. Va en `@layer components`: una utilidad del
+  host le gana.
+
+Candado de los tres cambios: `tests/FocoYBordeDeControlesEnPanelTest.php`.
+
 ## [0.22.1] - 2026-11-14
 
 ### Seguridad
