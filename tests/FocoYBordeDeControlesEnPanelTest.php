@@ -338,3 +338,44 @@ it('el límite del campo y de la casilla llega a 3:1 en claro y en oscuro, tambi
 
     expect($fallos)->toBe([], implode(' · ', $fallos));
 });
+
+it('con puntero grueso el botón, el campo y el botón de icono del campo miden 44px', function () {
+    $capa = fbcCapa(fbcHoja());
+    $tactil = fbcBloques($capa, '/@media\s*\(\s*pointer\s*:\s*coarse\s*\)\s*\{/');
+
+    expect($tactil)->not->toBe('', 'Falta el bloque `@media (pointer:coarse)` dentro de @layer components.');
+
+    $reglas = fbcReglas($tactil);
+
+    /** El cuerpo de las reglas del bloque táctil que alcanzan a `$selector`. */
+    $cuerpoDe = function (string $selector) use ($reglas): string {
+        $cuerpos = '';
+
+        foreach ($reglas as [$lista, $cuerpo]) {
+            foreach (fbcSelectores($lista) as $uno) {
+                if ($uno === $selector || str_starts_with($uno, $selector.':')) {
+                    $cuerpos .= $cuerpo.';';
+                }
+            }
+        }
+
+        return $cuerpos;
+    };
+
+    // 2.75rem = 44px con la raíz en 16px, y crece si la persona agranda el texto.
+    expect($cuerpoDe('.fi-btn'))->toContain('min-height:2.75rem');
+    expect($cuerpoDe('.fi-input'))->toContain('min-height:2.75rem');
+    expect($cuerpoDe('.fi-input-wrp .fi-icon-btn'))->toContain('min-height:2.75rem');
+    expect($cuerpoDe('.fi-input-wrp .fi-icon-btn'))->toContain('min-width:2.75rem');
+
+    // Sin !important: va en la capa para que una utilidad del host pueda ganarle.
+    expect(str_contains($tactil, '!important'))->toBeFalse('El bloque táctil lleva !important dentro de la capa.');
+
+    // Y fuera del bloque táctil la densidad de escritorio no cambia.
+    foreach (fbcReglas(str_replace(trim($tactil), '', fbcHoja())) as [$selector, $cuerpo]) {
+        if (preg_match('/(^|[\s,])\.fi-(btn|input)(?![\w-])/', $selector)) {
+            expect(str_contains($cuerpo, 'min-height'))->toBeFalse(
+                "«{$selector}» cambia el alto mínimo también con mouse.");
+        }
+    }
+});

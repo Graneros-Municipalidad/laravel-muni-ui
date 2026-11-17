@@ -365,6 +365,15 @@
        0,3,1 contra el 0,2,1 de Filament, así que gana aunque la hoja llegue antes. */
     input[type='checkbox'].fi-checkbox-input:not(:checked, :indeterminate, :focus, :disabled, .fi-invalid),
     input[type='radio'].fi-radio-input:not(:checked, :focus, :disabled, .fi-invalid) { --tw-ring-color:var(--muni-field-border); }
+    /* OBJETIVO TÁCTIL: con puntero grueso (teléfono, tableta) el botón, el campo
+       y el botón de icono dentro del campo (el ojo de la contraseña) miden 44px.
+       Con mouse no cambia nada: la densidad del panel de escritorio se conserva.
+       Los botones `xs` y `sm` quedan fuera: son los de las filas de tabla. */
+    @media (pointer:coarse) {
+        .fi-btn:not(.fi-size-xs):not(.fi-size-sm) { min-height:2.75rem; }
+        .fi-input, .fi-select-input { min-height:2.75rem; }
+        .fi-input-wrp .fi-icon-btn { min-width:2.75rem; min-height:2.75rem; }
+    }
     /* FOCO NO OCULTO BAJO LA BARRA (2.4.11): `.fi-topbar-ctn` es sticky y el que
        hace scroll es el documento. Sin esto, Shift+Tab dejaba el campo enfocado
        debajo de la barra. El margen extra deja ver la etiqueta y el anillo de
