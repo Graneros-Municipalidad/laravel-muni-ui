@@ -12,6 +12,12 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+### CI
+
+- Los jobs de `ci.yml` y `secretos.yml` piden el runner del Xeon (`self-hosted, xeon-ci`) cuando la
+  variable de repositorio `RUNNER_CI` vale `xeon`, como el resto del ecosistema; si no, siguen en
+  `ubuntu-latest`. Las PR desde forks van siempre a GitHub.
+
 ## [0.22.1] - 2026-11-14
 
 ### Seguridad
