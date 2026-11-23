@@ -15,10 +15,14 @@ concurrency:
 permissions:
   contents: read
 
+# Runner de los jobs de prueba: VMs efímeras del Xeon (etiqueta xeon-ci) si la variable de
+# repositorio RUNNER_CI vale `xeon`; si no, `ubuntu-latest` de GitHub. Dependabot también va al
+# Xeon y las PR desde forks siguen yendo SIEMPRE a GitHub. Volver a GitHub es
+# `gh variable delete RUNNER_CI`, sin tocar este archivo.
 jobs:
   test:
     name: Pint + PHPStan + Pest
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.RUNNER_CI == 'xeon' || github.actor == 'dependabot[bot]') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","xeon-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -67,7 +71,7 @@ jobs:
 
   catalogo:
     name: Catálogo
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.RUNNER_CI == 'xeon' || github.actor == 'dependabot[bot]') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","xeon-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -93,9 +97,17 @@ jobs:
           cache-dependency-path: demo/catalogo/package-lock.json
 
       - name: Herramientas del catálogo
+        # `--with-deps` hace un `apt-get update` que arrastra TODAS las fuentes del
+        # runner, incluida la de Google Chrome que la imagen trae de fábrica. Ese
+        # índice falla a ratos con «Hash Sum mismatch» (Google lo republica sin
+        # sincronizar sus réplicas) y tumba el job aunque no usemos ese Chrome:
+        # Playwright trae su propio Chromium. Sacar la fuente antes de instalar
+        # deja el job dependiendo solo de los espejos de Ubuntu. Mismo patrón que
+        # en feria-graneros y seguridad-graneros (que también corren en el Xeon).
         working-directory: demo/catalogo
         run: |
           npm ci
+          sudo rm -f /etc/apt/sources.list.d/google-chrome*
           npx playwright install --with-deps chromium
 
       # demo/catalogo.html es la documentación que se comparte: si un componente
@@ -126,7 +138,7 @@ jobs:
 
   livewire3:
     name: Livewire 3
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.RUNNER_CI == 'xeon' || github.actor == 'dependabot[bot]') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","xeon-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -154,9 +166,17 @@ jobs:
           cache-dependency-path: demo/catalogo/package-lock.json
 
       - name: Herramientas del catálogo
+        # `--with-deps` hace un `apt-get update` que arrastra TODAS las fuentes del
+        # runner, incluida la de Google Chrome que la imagen trae de fábrica. Ese
+        # índice falla a ratos con «Hash Sum mismatch» (Google lo republica sin
+        # sincronizar sus réplicas) y tumba el job aunque no usemos ese Chrome:
+        # Playwright trae su propio Chromium. Sacar la fuente antes de instalar
+        # deja el job dependiendo solo de los espejos de Ubuntu. Mismo patrón que
+        # en feria-graneros y seguridad-graneros (que también corren en el Xeon).
         working-directory: demo/catalogo
         run: |
           npm ci
+          sudo rm -f /etc/apt/sources.list.d/google-chrome*
           npx playwright install --with-deps chromium
 
       - name: Livewire 3 de punta a punta
