@@ -2,6 +2,7 @@
 
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Blade;
+use Symfony\Component\Process\Process;
 
 /*
 |--------------------------------------------------------------------------
@@ -230,9 +231,9 @@ it('en Chromium, Firefox y WebKit: cada botón de color cambia de píxeles al re
         $this->markTestSkipped('Sin .venv-a11y (npm run a11y:instalar) no hay Chromium: se salta, no se da por hecha.');
     }
 
-    $lineas = [];
-    $codigo = 0;
-    exec(escapeshellarg($python).' '.escapeshellarg(__DIR__.'/navegador/foco-boton-del-panel.py').' 2>&1', $lineas, $codigo);
+    $proceso = new Process([$python, __DIR__.'/navegador/foco-boton-del-panel.py']);
+    $proceso->setTimeout(900);
+    $codigo = $proceso->run();
 
-    expect($codigo)->toBe(0, implode("\n", $lineas));
+    expect($codigo)->toBe(0, $proceso->getOutput().$proceso->getErrorOutput());
 });
