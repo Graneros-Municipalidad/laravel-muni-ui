@@ -315,7 +315,7 @@ class SolicitudResource extends Resource
         if ($buscador instanceof DescribeComoSeBusca) {
             $texto = $buscador->comoSeBusca();
         } elseif (method_exists($buscador, 'comoSeBusca') && (new ReflectionMethod($buscador, 'comoSeBusca'))->isPublic()) {
-            // TRANSICIÓN: se quita en la próxima menor (0.24.0). Los buscadores
+            // TRANSICIÓN: se quita en 0.25.0 (pospuesta; decía 0.24.0). Los buscadores
             // escritos antes de DescribeComoSeBusca (discapacidad, seguridad) ya
             // tienen comoSeBusca() sin la interfaz; se respeta su texto mientras
             // agregan el `implements`. method_exists() solo no alcanza: también
