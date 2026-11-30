@@ -5,6 +5,31 @@ Centraliza en un paquete lo que hoy está copiado entre sistemas (`feria.css`, `
 un contrato de tokens `--muni-*` con dos temas seleccionables y un set de componentes de
 panel de datos (topbar, KPIs, tabla densa, filtros, badges).
 
+## Estado (leído el 2026-11-30)
+
+| Qué | Valor | De dónde sale |
+|---|---|---|
+| Versión publicada | **0.23.0** (etiqueta `v0.23.0`, 2026-11-24) | `git tag`; `main` y `develop` están en el mismo commit (`89602e9`) |
+| PHP | `^8.3` (CI en 8.4) | `composer.json`, `.github/workflows/ci.yml` |
+| Laravel | `illuminate/support` e `illuminate/view` `^12.0\|^13.0` | `composer.json` |
+| Filament | `^5.10`, solo para `MuniPanel` y `FiltroDeFecha` (dependencia sugerida, no obligatoria) | `composer.json` (`require-dev` y `suggest`) |
+| Livewire | no es dependencia: los componentes son Blade y funcionan en Livewire 3 y 4 | `composer.json`, `registry.json` |
+| Componentes | 90 | `resources/views/components/*.blade.php` y `registry.json`, contados |
+| Pruebas | 1.136 casos `it`/`test` declarados en 83 archivos de Pest, más 15 bancos de navegador en `tests/navegador/` | contados sobre `develop`; los datasets multiplican lo que se ejecuta |
+| Última corrida completa de CI en `develop` | 2026-11-14 (`97a9df5`, 0.22.1): 1.528 pasaron, 28 omitidas, 7.534 aserciones | registro del workflow `CI` |
+
+**Sin verificar:** las versiones 0.22.2 a 0.23.0 se fusionaron sin que el workflow `CI` corriera
+(los PR #48, #49 y #50 no tienen ninguna verificación registrada). El conteo ejecutado de pruebas
+es por eso el del 14 de noviembre y no el de hoy. Está anotado en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
+
+Este paquete no se despliega: es una biblioteca. Lo que llega a producción es lo que cada sistema
+republica al subir de versión (ver «Al subir de versión»).
+
+Documentación larga: [`CHANGELOG.md`](CHANGELOG.md) · [`docs/PENDIENTE.md`](docs/PENDIENTE.md) ·
+[`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md) · [`docs/INVENTORY.md`](docs/INVENTORY.md) ·
+[`docs/VERIFICACION-NAVEGADOR.md`](docs/VERIFICACION-NAVEGADOR.md) · notas de actualización en
+`docs/UPGRADE-*.md` · [`DESIGN.md`](DESIGN.md).
+
 ## Filosofía: maquinaria + presets
 
 El paquete NO impone un look. Empaqueta la **maquinaria** (tokens, componentes) y trae dos
@@ -58,6 +83,8 @@ acento.
 ## Requisitos
 
 - PHP 8.3+, Laravel 12 o 13
+- Filament 5.10+ solo si se usa `MuniPanel` o `FiltroDeFecha`
+- Alpine 3 con el plugin Focus para los componentes interactivos (viene con Livewire y Filament)
 - Tailwind CSS **v4** (usa `@theme`, `@custom-variant`, `@source`)
 - Fuentes self-hosted (recomendado): `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`,
   `@fontsource/dm-sans`, `@fontsource/dm-mono`. Sin ellas, el sistema degrada a `system-ui`.
@@ -276,9 +303,12 @@ Casi todos respetan `prefers-reduced-motion` y tienen `:focus-visible`. **Casi, 
 `docs/GAP-ANALYSIS.md` lista los que no, medidos uno por uno. El indicador de foco real es un
 `outline` con `var(--muni-focus)`; el anillo `--muni-ring` va encima como halo, porque dentro de
 Filament la cadena de sombras se come la `box-shadow`.
-Los interactivos usan **Alpine 3 core** (sin plugins): en feria/discapacidad/licencias ya viene
-con Filament; en apps sin Filament, `npm i alpinejs` y `Alpine.start()`. El CSS del paquete trae
-la regla `[x-cloak]` para evitar el flash inicial.
+Los interactivos usan **Alpine 3**. Ocho de ellos atrapan el foco con `x-trap` y necesitan además
+el plugin **Focus** (`@alpinejs/focus`): `modal`, `drawer`, `dropdown`, `command-palette`,
+`sidebar`, `dashboard-shell`, `sesion-guardia` y `pantalla-bloqueo`. En los sistemas con
+Livewire o Filament, Alpine ya viene con ese plugin; en apps sin ellos, `npm i alpinejs
+@alpinejs/focus`, `Alpine.plugin(focus)` y `Alpine.start()`. El CSS del paquete trae la regla
+`[x-cloak]` para evitar el flash inicial.
 
 **Firma del sistema:** la morosidad no es un badge redondo suelto — una fila
 `<tr data-muni-row class="muni-row--danger">` pinta una franja de estado en el borde
