@@ -349,14 +349,17 @@ class SolicitudResource extends Resource
      * Cómo se nombra a un titular en pantalla: por el contrato, nunca por
      * columnas del adoptante.
      *
-     * El documento se muestra TAL COMO lo devuelve `titularDocumento()` y no
-     * reformateado: hay registros con pasaporte y hay sistemas que no
-     * identifican por RUT, y darle formato de RUT a eso los vuelve
-     * irreconocibles en el buscador.
+     * El documento va ENMASCARADO ({@see DocumentoEnmascarado}): el alta
+     * verifica la identidad con la cédula en el mesón, y un documento completo
+     * en pantalla se copiaría al campo «credencial» sin tenerla delante. No se
+     * le da formato de RUT a lo que no lo es: hay registros con pasaporte y hay
+     * sistemas que no identifican por RUT.
      */
     public static function etiquetaDeTitular(?TitularDeDatos $titular): ?string
     {
-        return EtiquetaDeTitular::de($titular);
+        return $titular === null
+            ? null
+            : $titular->titularNombre().' — '.DocumentoEnmascarado::de($titular->titularDocumento());
     }
 
     /** Un tercero tiene que acompañar el documento; el titular solo acredita su identidad. */
@@ -1151,6 +1154,14 @@ class SolicitudResource extends Resource
      */
     public static function etiquetaTitular(Solicitud $solicitud): string
     {
+        $titular = self::estaAnonimizada($solicitud) ? null : $solicitud->titular;
+
+        if ($titular instanceof TitularDeDatos) {
+            return $titular->titularNombre().' ('.DocumentoEnmascarado::de($titular->titularDocumento()).')';
+        }
+
+        // Anonimizado, huérfano o un morph que no cumple el contrato: ninguno
+        // lleva documento, y cómo se nombra lo sigue decidiendo el módulo.
         return EtiquetaDeTitular::deLaSolicitud($solicitud);
     }
 

@@ -140,7 +140,7 @@ it('lista las solicitudes de un titular que no es Persona', function () {
         ->assertCanSeeTableRecords([$solicitud]);
 
     // Y el nombre sale del contrato, no de columnas adivinadas.
-    expect(SolicitudResource::etiquetaTitular($solicitud))->toBe('Ana Reyes Soto (Padrón '.$solicitud->titular->padron.')');
+    expect(SolicitudResource::etiquetaTitular($solicitud))->toBe('Ana Reyes Soto (•••'.substr((string) $solicitud->titular->padron, -3).')');
 });
 
 it('el buscador de titulares lo pone el adoptante', function () {
