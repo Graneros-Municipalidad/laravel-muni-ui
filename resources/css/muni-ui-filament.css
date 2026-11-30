@@ -257,9 +257,17 @@
 .fi-sidebar-item-btn { border-radius:10px; font-weight:600; transition:background-color .16s, color .16s; }
 .fi-sidebar-item-label { color:var(--mg-sb-txt) !important; }
 .fi-sidebar-item-icon { color:var(--mg-sb-mut) !important; }
-.fi-sidebar-item-btn:hover { background:rgba(255,255,255,.06) !important; }
-.fi-sidebar-item-btn:hover .fi-sidebar-item-label { color:#fff !important; }
-.fi-sidebar-item-btn:hover .fi-sidebar-item-icon { color:var(--mg-lima-br) !important; }
+/* Con foco de teclado, lo mismo que con el puntero. Filament pinta el ítem enfocado
+   como el del hover (`focus-visible:bg-gray-100`, sidebar.css): sin estas gemelas,
+   en claro quedaba gray-100 bajo el rótulo y el icono claros de arriba, a 1,21:1 y
+   2,50:1 (inventario-graneros). Con ellas: 9,87:1 y 6,72:1, en claro y en oscuro.
+   Candado: ItemEnfocadoDeLaBarraLateralTest. */
+.fi-sidebar-item-btn:hover,
+.fi-sidebar-item-btn:focus-visible { background:rgba(255,255,255,.06) !important; }
+.fi-sidebar-item-btn:hover .fi-sidebar-item-label,
+.fi-sidebar-item-btn:focus-visible .fi-sidebar-item-label { color:#fff !important; }
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon,
+.fi-sidebar-item-btn:focus-visible .fi-sidebar-item-icon { color:var(--mg-lima-br) !important; }
 
 /* Ítem ACTIVO: píldora con brillo lima→oro y resplandor */
 .fi-sidebar-item.fi-active .fi-sidebar-item-btn {
