@@ -9,18 +9,19 @@ panel de datos (topbar, KPIs, tabla densa, filtros, badges).
 
 | Qué | Valor | De dónde sale |
 |---|---|---|
-| Versión publicada | **0.23.0** (etiqueta `v0.23.0`, 2026-11-24) | `git tag`; `main` y `develop` están en el mismo commit (`89602e9`) |
+| Versión publicada | **0.23.1** (etiqueta `v0.23.1`, 2026-11-30) | `git tag`; `main` en `30245c5`, `develop` en `086519a` |
 | PHP | `^8.3` (CI en 8.4) | `composer.json`, `.github/workflows/ci.yml` |
 | Laravel | `illuminate/support` e `illuminate/view` `^12.0\|^13.0` | `composer.json` |
 | Filament | `^5.10`, solo para `MuniPanel` y `FiltroDeFecha` (dependencia sugerida, no obligatoria) | `composer.json` (`require-dev` y `suggest`) |
 | Livewire | no es dependencia: los componentes son Blade y funcionan en Livewire 3 y 4 | `composer.json`, `registry.json` |
 | Componentes | 90 | `resources/views/components/*.blade.php` y `registry.json`, contados |
-| Pruebas | 1.136 casos `it`/`test` declarados en 83 archivos de Pest, más 15 bancos de navegador en `tests/navegador/` | contados sobre `develop`; los datasets multiplican lo que se ejecuta |
+| Pruebas | 1.144 casos `it`/`test` declarados en 83 archivos de Pest, más 15 bancos de navegador en `tests/navegador/` | contados sobre `develop`; los datasets multiplican lo que se ejecuta |
 | Corrida local sobre 0.23.0 | 2026-11-30: Pint, PHPStan y gitleaks (rango 0.22.1..0.23.0) sin hallazgos; Pest 1.561 pasaron, 28 omitidas (las de Chromium), 7.597 aserciones, contra Filament 5.10.3 / Laravel 13.38.0 y contra Filament 5.12.2 / Laravel 13.44.1 | corrida en el Xeon, fuera del CI |
+| Corrida local sobre 0.23.1 | 2026-11-30: Pint y PHPStan sin hallazgos; Pest 1.573 pasaron, 28 omitidas, 7.650 aserciones, contra Filament 5.12.2 / Laravel 13.44.1 / `laravel-muni-shared` 1.27.0 | corrida en el Xeon, fuera del CI |
 | Última corrida completa de CI en `develop` | 2026-11-14 (`97a9df5`, 0.22.1): 1.528 pasaron, 28 omitidas, 7.534 aserciones | registro del workflow `CI` |
 
-**Sin verificar:** las versiones 0.22.2 a 0.23.0 se fusionaron sin que el workflow `CI` corriera:
-está desactivado a mano en GitHub y los PR #48, #49 y #50 no tienen ninguna verificación
+**Sin verificar:** las versiones 0.22.2 a 0.23.1 se fusionaron sin que el workflow `CI` corriera:
+está desactivado a mano en GitHub y los PR #48, #49, #50 y #52 no tienen ninguna verificación
 registrada. La corrida local del 30 de noviembre da verde, pero no cubre los bancos de Chromium ni el
 catálogo. Está anotado en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
 
