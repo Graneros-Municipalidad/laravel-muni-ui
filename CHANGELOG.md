@@ -12,7 +12,24 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
-Se publicará como **0.23.1** (corrección). **No exige subir `muni-graneros/laravel-muni-shared`**: este paquete
+Se publicará como **0.24.0** (funcionalidad nueva). Nada que republicar ni que configurar: la acción usa el
+permiso de resolver que el sistema ya declaró en `PanelArcopPlugin::permisos()` y el disco
+`privacidad.disco_evidencia`.
+
+### Agregado
+
+- **Panel ARCOP: «Descargar el poder».** Quien resuelve una solicitud presentada por un representante puede
+  descargar el documento que acredita la representación; hasta ahora el alta lo guardaba y ninguna pantalla lo
+  entregaba. La acción aparece solo con el permiso de resolver y cuando la solicitud trae documento. Rechaza
+  solicitudes de otro sistema y rutas fuera de `acreditaciones/`, y entrega siempre como adjunto (nunca abre el
+  archivo en el navegador), con nombre `acreditacion-solicitud-<id>`.
+- **Evento nuevo en la bitácora del sistema adoptante: `acreditacion.consultada`**, con el usuario que
+  descargó y el id de la solicitud (sin la ruta ni el nombre del archivo). Un sistema que filtre o exporte la
+  bitácora por evento debe contarlo.
+
+## [0.23.1] - 2026-11-30
+
+Corrección. **No exige subir `muni-graneros/laravel-muni-shared`**: este paquete
 la declara solo en `require-dev` y el panel funciona con la shared que ya tenga el sistema. Con shared
 **1.27.0 o posterior** el buscador puede implementar la interfaz opcional `DescribeComoSeBusca`; con una
 anterior no se rompe nada (se ve el texto del camino de transición o el texto por defecto). Nada que
