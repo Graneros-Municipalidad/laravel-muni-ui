@@ -6,6 +6,9 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\RateLimiter;
+use Muni\Shared\Privacidad\Contratos\RegistroDeEvidencia;
+use Muni\Shared\Privacidad\Contratos\TitularDeDatos;
 use Muni\Shared\Privacidad\Contratos\VerificadorIdentidad;
 use Muni\Shared\Privacidad\EdadNoAcreditada;
 use Muni\Shared\Privacidad\IdentidadNoVerificada;
@@ -14,6 +17,7 @@ use Muni\Shared\Privacidad\RepresentacionRequerida;
 use Muni\Shared\Privacidad\Solicitante;
 use Muni\Shared\Privacidad\Solicitudes;
 use Muni\Shared\Privacidad\TipoDeSolicitud;
+use Muni\Ui\Filament\Privacidad\EtiquetaSaneada;
 use Muni\Ui\Filament\Privacidad\PanelArcopPlugin;
 use Muni\Ui\Filament\Privacidad\SolicitudResource;
 
@@ -32,6 +36,22 @@ class CreateSolicitud extends CreateRecord
     protected static string $resource = SolicitudResource::class;
 
     protected static ?string $title = 'Recibir una solicitud ARCOP';
+
+    /**
+     * Cuántas credenciales equivocadas se aceptan, por funcionario y por
+     * titular, antes de dejar de verificar. El panel muestra el documento
+     * enmascarado; lo que queda oculto solo protege si no se puede probar sin
+     * límite.
+     */
+    public const MAXIMO_FALLOS_DE_CREDENCIAL = 5;
+
+    public const VENTANA_DE_FALLOS_EN_SEGUNDOS = 900;
+
+    /** El mismo aviso para los dos topes: no dice cuál se alcanzó ni nada del titular. */
+    public const AVISO_DE_TOPE_TITULO = 'Demasiados intentos de verificación';
+
+    public const AVISO_DE_TOPE_CUERPO = 'Se alcanzó el máximo de intentos fallidos para acreditar una identidad. '
+        .'Espera 15 minutos antes de volver a intentarlo y, si la persona sigue en el mesón, pide apoyo a la jefatura.';
 
     public function getBreadcrumb(): string
     {
@@ -62,6 +82,16 @@ class CreateSolicitud extends CreateRecord
         }
 
         $solicitante = Solicitante::from((string) $data['solicitante']);
+        $llaves = $this->llavesDeIntentos($titular);
+
+        // Antes de verificar: un intento por encima del tope no llega al
+        // verificador, así que tampoco sirve para saber si la credencial era
+        // la correcta.
+        if ($this->alcanzoElTope($llaves)) {
+            app(RegistroDeEvidencia::class)->registrar('identidad.verificacion_bloqueada', [], $titular);
+
+            $this->rechazar(self::AVISO_DE_TOPE_TITULO, self::AVISO_DE_TOPE_CUERPO);
+        }
 
         // La acreditación la construye el verificador enchufado, no esta
         // página: qué cuenta como identidad acreditada es una decisión del
@@ -73,6 +103,8 @@ class CreateSolicitud extends CreateRecord
             'credencial' => (string) ($data['credencial'] ?? ''),
             'funcionario_id' => auth()->id(),
         ]);
+
+        $this->contarIntento($verificacion->verificado, $verificacion->metodo, $llaves, $titular);
 
         try {
             return app(Solicitudes::class)->registrar(
@@ -128,12 +160,65 @@ class CreateSolicitud extends CreateRecord
      *
      * @throws Halt
      */
+    /**
+     * Las dos llaves del limitador: la del funcionario y la del titular. Con
+     * la del sistema delante, porque la caché puede ser compartida.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function llavesDeIntentos(Model&TitularDeDatos $titular): array
+    {
+        $prefijo = 'arcop-credencial:'.(string) config('privacidad.sistema').':';
+
+        return [
+            $prefijo.'funcionario:'.(string) auth()->id(),
+            $prefijo.'titular:'.$titular->getMorphClass().':'.(string) $titular->getKey(),
+        ];
+    }
+
+    /** @param  array{0: string, 1: string}  $llaves */
+    private function alcanzoElTope(array $llaves): bool
+    {
+        foreach ($llaves as $llave) {
+            if (RateLimiter::tooManyAttempts($llave, self::MAXIMO_FALLOS_DE_CREDENCIAL)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Un acierto limpia los fallos previos; un fallo suma en las dos llaves y
+     * queda en la bitácora de privacidad con el método, nunca con lo tipeado.
+     *
+     * @param  array{0: string, 1: string}  $llaves
+     */
+    private function contarIntento(bool $verificado, string $metodo, array $llaves, Model&TitularDeDatos $titular): void
+    {
+        if ($verificado) {
+            foreach ($llaves as $llave) {
+                RateLimiter::clear($llave);
+            }
+
+            return;
+        }
+
+        foreach ($llaves as $llave) {
+            RateLimiter::hit($llave, self::VENTANA_DE_FALLOS_EN_SEGUNDOS);
+        }
+
+        app(RegistroDeEvidencia::class)->registrar('identidad.verificacion_fallida', ['metodo' => $metodo], $titular);
+    }
+
     private function rechazar(string $titulo, string $mensajeDelModulo): never
     {
         Notification::make()
             ->danger()
             ->title($titulo)
-            ->body($mensajeDelModulo)
+            // El motivo lo escribe el verificador del adoptante: se sanea por si
+            // trae el documento.
+            ->body(EtiquetaSaneada::texto($mensajeDelModulo))
             ->persistent()
             ->send();
 

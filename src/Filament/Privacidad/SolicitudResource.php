@@ -342,7 +342,16 @@ class SolicitudResource extends Resource
      */
     public static function buscarTitulares(string $search): array
     {
-        return self::plugin()->buscador()->buscar($search);
+        $buscador = self::plugin()->buscador();
+        $saneadas = [];
+
+        // La etiqueta la escribe el adoptante, y uno descuidado pone ahí el
+        // documento entero: el panel la sanea antes de entregarla al selector.
+        foreach ($buscador->buscar($search) as $clave => $etiqueta) {
+            $saneadas[$clave] = EtiquetaSaneada::deTitular((string) $etiqueta, $buscador->encontrar($clave));
+        }
+
+        return $saneadas;
     }
 
     /**
@@ -359,7 +368,7 @@ class SolicitudResource extends Resource
     {
         return $titular === null
             ? null
-            : $titular->titularNombre().' — '.DocumentoEnmascarado::de($titular->titularDocumento());
+            : EtiquetaSaneada::texto($titular->titularNombre()).' — '.DocumentoEnmascarado::de($titular->titularDocumento());
     }
 
     /** Un tercero tiene que acompañar el documento; el titular solo acredita su identidad. */
@@ -1097,7 +1106,7 @@ class SolicitudResource extends Resource
         Notification::make()
             ->danger()
             ->title($titulo)
-            ->body($mensaje)
+            ->body(EtiquetaSaneada::texto($mensaje))
             ->persistent()
             ->send();
 
@@ -1157,7 +1166,7 @@ class SolicitudResource extends Resource
         $titular = self::estaAnonimizada($solicitud) ? null : $solicitud->titular;
 
         if ($titular instanceof TitularDeDatos) {
-            return $titular->titularNombre().' ('.DocumentoEnmascarado::de($titular->titularDocumento()).')';
+            return EtiquetaSaneada::texto($titular->titularNombre()).' ('.DocumentoEnmascarado::de($titular->titularDocumento()).')';
         }
 
         // Anonimizado, huérfano o un morph que no cumple el contrato: ninguno
