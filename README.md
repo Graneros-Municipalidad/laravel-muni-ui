@@ -472,7 +472,14 @@ Lo que el sistema adoptante tiene que poner de su lado:
 1. `PRIVACIDAD_SISTEMA` en el `.env` (aísla sus solicitudes de las de los demás
    sistemas: `privacidad_solicitudes` es una tabla compartida por el ecosistema).
 2. Un modelo que implemente `Muni\Shared\Privacidad\Contratos\TitularDeDatos`.
-3. Un buscador que implemente `Muni\Ui\Filament\Privacidad\Contratos\BuscaTitulares`.
+3. Un buscador que implemente `Muni\Shared\Privacidad\Contratos\BuscaTitulares`
+   (el alias `Muni\Ui\Filament\Privacidad\Contratos\BuscaTitulares` está deprecado).
+   Opcional: si además implementa `Muni\Shared\Privacidad\Contratos\DescribeComoSeBusca`
+   (existe desde laravel-muni-shared 1.27; este paquete no obliga a subirla), su
+   `comoSeBusca()` es la ayuda bajo el selector de titular, como texto plano; si no
+   la implementa, o devuelve un texto vacío, el panel muestra un texto por defecto.
+   (Hasta 0.24.0, un `comoSeBusca()` público sin la interfaz también se respeta,
+   como transición.)
 4. Un `VerificadorIdentidad` enlazado en el contenedor: el panel no decide cómo
    se acredita la identidad, solo le entrega el contexto del mostrador.
 5. Sus permisos, si no usa los nombres por defecto.

@@ -12,6 +12,38 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+Se publicará como **0.23.1** (corrección). **No exige subir `muni-graneros/laravel-muni-shared`**: este paquete
+la declara solo en `require-dev` y el panel funciona con la shared que ya tenga el sistema. Con shared
+**1.27.0 o posterior** el buscador puede implementar la interfaz opcional `DescribeComoSeBusca`; con una
+anterior no se rompe nada (se ve el texto del camino de transición o el texto por defecto). Nada que
+republicar.
+
+### Corregido
+
+- El alta de solicitudes ARCOP daba **500** con un buscador de titulares que implementaba
+  `Muni\Shared\Privacidad\Contratos\BuscaTitulares` tal como está publicado: el panel llamaba a `comoSeBusca()`,
+  que el contrato no declara. Ahora la ayuda bajo el selector de titular sale del buscador si implementa
+  la interfaz opcional `Muni\Shared\Privacidad\Contratos\DescribeComoSeBusca` (laravel-muni-shared 1.27.0) y,
+  si no, se muestra `SolicitudResource::AYUDA_DE_BUSQUEDA_POR_DEFECTO`.
+- Un `comoSeBusca()` que devuelve un texto vacío o solo espacios ya no deja el selector sin ayuda: se muestra
+  el texto por defecto. El texto se muestra siempre como texto plano (escapado), nunca como HTML.
+- PHPStan ya no tiene baseline: su única entrada escondía este error.
+
+### Obsoleto
+
+- **Transición, se quita en la próxima menor (0.24.0):** un buscador que tiene un `comoSeBusca()` público pero
+  NO implementa `DescribeComoSeBusca` (discapacidad y seguridad hoy) sigue mostrando su texto, siempre que el
+  método devuelva un texto no vacío. Desde 0.24.0 solo cuenta la interfaz.
+
+### Qué hacer al subir
+
+- Si tu buscador ya tenía un método `comoSeBusca()` (discapacidad, seguridad), agrégale
+  `implements DescribeComoSeBusca` después de subir shared a 1.27, antes de muni-ui 0.24.0; hasta entonces su
+  texto se sigue viendo.
+- El alias deprecado `Muni\Ui\Filament\Privacidad\Contratos\BuscaTitulares` sigue siendo una interfaz vacía:
+  implementarlo NO declara la ayuda ni exige `comoSeBusca()`. Se saca en la próxima mayor.
+
+
 ## [0.23.0] - 2026-11-24
 
 ### Añadido

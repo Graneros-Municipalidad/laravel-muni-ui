@@ -8,6 +8,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
+use Muni\Shared\Privacidad\Contratos\BuscaTitulares;
 use Muni\Shared\Privacidad\DiscoEvidenciaNoConfigurado;
 use Muni\Shared\Privacidad\EstadoDeSolicitud;
 use Muni\Shared\Privacidad\Modelos\EntradaBitacora;
@@ -19,6 +20,10 @@ use Muni\Shared\Privacidad\TipoDeSolicitud;
 use Muni\Ui\Filament\Privacidad\SolicitudResource;
 use Muni\Ui\Filament\Privacidad\SolicitudResource\Pages\CreateSolicitud;
 use Muni\Ui\Filament\Privacidad\SolicitudResource\Pages\ListSolicitudes;
+use Muni\Ui\Tests\Fixtures\BuscadorConMetodoProtegido;
+use Muni\Ui\Tests\Fixtures\BuscadorConMetodoSinInterfaz;
+use Muni\Ui\Tests\Fixtures\BuscadorQueDescribe;
+use Muni\Ui\Tests\Fixtures\BuscadorSinAyuda;
 use Muni\Ui\Tests\Fixtures\UsuarioDePrueba;
 use Muni\Ui\Tests\Fixtures\Vecino;
 
@@ -403,4 +408,195 @@ it('la acreditación no acepta SVG ni permite abrirlo en el navegador', function
         ->and($campo->getMaxSize())->toBe(10240)
         ->and($campo->isOpenable())->toBeFalse()
         ->and($campo->isDownloadable())->toBeTrue();
+});
+
+// ─── Cómo se busca al titular es opcional ────────────────────────────────────
+
+/**
+ * La ayuda que el formulario asocia al selector de titular, leída del HTML.
+ *
+ * `assertSee()` no alcanza: encuentra el texto en cualquier parte de la página.
+ * Acá se busca el nodo `…titular_id-helper-text` que Filament pone bajo el
+ * campo y se comprueba que el selector lo anuncie con `aria-describedby` (en un
+ * select buscable viaja en el JSON de `data-select-accessibility`).
+ *
+ * @return array{texto: string, marcado: string, anunciada: bool}|null null si el campo no tiene ayuda
+ */
+function ayudaDelSelectorDeTitular(string $html): ?array
+{
+    $documento = new DOMDocument;
+    $previo = libxml_use_internal_errors(true);
+    $documento->loadHTML('<?xml encoding="UTF-8">'.$html);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previo);
+
+    $xpath = new DOMXPath($documento);
+    $nodos = [];
+
+    foreach ($xpath->query('//*[@id]') ?: [] as $nodo) {
+        if ($nodo instanceof DOMElement && str_ends_with($nodo->getAttribute('id'), 'titular_id-helper-text')) {
+            $nodos[] = $nodo;
+        }
+    }
+
+    if ($nodos === []) {
+        return null;
+    }
+
+    if (count($nodos) > 1) {
+        throw new LogicException('Hay más de una ayuda para el selector de titular.');
+    }
+
+    $id = $nodos[0]->getAttribute('id');
+    $descripciones = [];
+
+    foreach ($xpath->query('//*[@aria-describedby]') ?: [] as $elemento) {
+        if ($elemento instanceof DOMElement) {
+            $descripciones[] = $elemento->getAttribute('aria-describedby');
+        }
+    }
+
+    foreach ($xpath->query('//*[@data-select-accessibility]') ?: [] as $elemento) {
+        if ($elemento instanceof DOMElement) {
+            $atributos = json_decode($elemento->getAttribute('data-select-accessibility'), true);
+            $descripciones[] = is_array($atributos) ? (string) ($atributos['aria-describedby'] ?? '') : '';
+        }
+    }
+
+    $anunciada = false;
+
+    foreach ($descripciones as $ids) {
+        if (in_array($id, preg_split('/\s+/', trim($ids)) ?: [], true)) {
+            $anunciada = true;
+        }
+    }
+
+    return [
+        'texto' => trim($nodos[0]->textContent),
+        'marcado' => (string) $documento->saveHTML($nodos[0]),
+        'anunciada' => $anunciada,
+    ];
+}
+
+/** El alta ARCOP montada con el buscador que se le pase, y la ayuda de su selector de titular. */
+function ayudaDelAltaCon(BuscaTitulares $buscador): ?array
+{
+    Filament::getPanel('arcop')->getPlugin('panel-arcop')->titulares($buscador);
+
+    return ayudaDelSelectorDeTitular(livewire(CreateSolicitud::class)->assertOk()->html());
+}
+
+it('el alta abre con un buscador que solo cumple el contrato del módulo', function () {
+    // El adoptante implementa BuscaTitulares tal como está publicado, sin
+    // comoSeBusca(): antes esto era un 500 al abrir el formulario.
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorSinAyuda);
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe(SolicitudResource::AYUDA_DE_BUSQUEDA_POR_DEFECTO)
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue();
+});
+
+it('el alta muestra cómo se busca cuando el buscador implementa DescribeComoSeBusca', function () {
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorQueDescribe('Busca por número de padrón.'));
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe('Busca por número de padrón.')
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue();
+});
+
+it('un DescribeComoSeBusca que devuelve un texto en blanco cae al texto por defecto', function (string $ayuda) {
+    // Filament no renderiza un helperText en blanco: el campo quedaría sin ayuda.
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorQueDescribe($ayuda));
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe(SolicitudResource::AYUDA_DE_BUSQUEDA_POR_DEFECTO)
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue();
+})->with([
+    'vacío' => [''],
+    'solo espacios' => ["  \n\t "],
+]);
+
+it('mientras dure la transición respeta el comoSeBusca de un buscador sin la interfaz', function () {
+    // Discapacidad y seguridad tienen el método pero no DescribeComoSeBusca.
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorConMetodoSinInterfaz);
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe('Busca por RUT o por nombre, como en discapacidad.')
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue();
+});
+
+it('un comoSeBusca sin la interfaz que no devuelve un texto útil cae al texto por defecto', function (mixed $ayuda) {
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorConMetodoSinInterfaz($ayuda));
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe(SolicitudResource::AYUDA_DE_BUSQUEDA_POR_DEFECTO)
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue();
+})->with([
+    'null' => [null],
+    'vacío' => [''],
+    'solo espacios' => ['   '],
+    'un número' => [123],
+]);
+
+it('un comoSeBusca protegido, que el panel no puede llamar, cae al texto por defecto', function () {
+    // method_exists() dice que el método existe; llamarlo sería otro 500.
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorConMetodoProtegido);
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe(SolicitudResource::AYUDA_DE_BUSQUEDA_POR_DEFECTO)
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue();
+});
+
+it('el texto del buscador se muestra como texto plano, nunca como HTML', function () {
+    // El texto lo escribe el adoptante: si un día sale de configuración o de
+    // una base de datos, no puede inyectar marcado en el panel.
+    $texto = '<b>Busca</b> por RUT <script>alert(1)</script><img src=x onerror=alert(2)>';
+
+    $this->actingAs($this->resolutora);
+
+    $ayuda = ayudaDelAltaCon(new BuscadorQueDescribe($texto));
+
+    expect($ayuda)->not->toBeNull()
+        ->and($ayuda['texto'] ?? null)->toBe($texto)
+        ->and($ayuda['anunciada'] ?? null)->toBeTrue()
+        ->and($ayuda['marcado'] ?? '')->not->toContain('<b>')
+        ->and($ayuda['marcado'] ?? '')->not->toContain('<script')
+        ->and($ayuda['marcado'] ?? '')->not->toContain('<img')
+        ->and($ayuda['marcado'] ?? '')->toContain('&lt;b&gt;Busca&lt;/b&gt;');
+
+    livewire(CreateSolicitud::class)->assertDontSeeHtml('<script>alert(1)</script>');
+});
+
+it('con el buscador sin ayuda se puede recibir una solicitud de punta a punta', function () {
+    Filament::getPanel('arcop')->getPlugin('panel-arcop')->titulares(new BuscadorSinAyuda);
+    $vecina = vecino();
+
+    $this->actingAs($this->resolutora);
+
+    livewire(CreateSolicitud::class)
+        ->fillForm([
+            'titular_id' => $vecina->id,
+            'tipo' => TipoDeSolicitud::Acceso->value,
+            'detalle' => 'Pide copia íntegra de sus datos.',
+            'credencial' => (string) $vecina->padron,
+            'solicitante' => Solicitante::Titular->value,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Solicitud::where('titular_type', $vecina->getMorphClass())
+        ->where('titular_id', $vecina->getKey())
+        ->count())->toBe(1);
 });
