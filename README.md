@@ -18,8 +18,9 @@ panel de datos (topbar, KPIs, tabla densa, filtros, badges).
 | Pruebas | 1.136 casos `it`/`test` declarados en 83 archivos de Pest, más 15 bancos de navegador en `tests/navegador/` | contados sobre `develop`; los datasets multiplican lo que se ejecuta |
 | Última corrida completa de CI en `develop` | 2026-11-14 (`97a9df5`, 0.22.1): 1.528 pasaron, 28 omitidas, 7.534 aserciones | registro del workflow `CI` |
 
-**Sin verificar:** las versiones 0.22.2 a 0.23.0 se fusionaron sin que el workflow `CI` corriera
-(los PR #48, #49 y #50 no tienen ninguna verificación registrada). El conteo ejecutado de pruebas
+**Sin verificar:** las versiones 0.22.2 a 0.23.0 se fusionaron sin que el workflow `CI` corriera:
+está desactivado a mano en GitHub y los PR #48, #49 y #50 no tienen ninguna verificación
+registrada. El conteo ejecutado de pruebas
 es por eso el del 14 de noviembre y no el de hoy. Está anotado en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
 
 Este paquete no se despliega: es una biblioteca. Lo que llega a producción es lo que cada sistema
