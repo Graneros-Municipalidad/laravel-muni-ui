@@ -45,13 +45,25 @@ ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
   pidiendo la cédula en el mesón, así que quien tuviera `view_any_solicitud` podía copiar el RUN del listado al
   campo de la credencial sin tener la cédula delante. Medido en vivo en un sistema adoptante, que ya enmascaraba
   su buscador. Ahora el panel muestra lo justo para distinguir a dos vecinos: con un RUN, los últimos tres dígitos
-  del cuerpo y el verificador (`•••678-5`); con otro documento, sus últimos tres caracteres; con uno vacío,
-  «sin documento». Los casos anonimizado y huérfano no cambian. `titularDocumento()` sigue completo para la
+  del cuerpo y el verificador (`•••678-5`); con otro documento, sus últimos tres caracteres solo si su último bloque
+  tiene siete o más (con seis o menos, `•••`: un padrón de cinco dígitos dejaba cien combinaciones); con uno
+  vacío, «sin documento». Los casos anonimizado y huérfano no cambian. `titularDocumento()` sigue completo para la
   exportación, la supresión y la retención del módulo. Clase nueva `DocumentoEnmascarado`. Candado:
   `DocumentoDelTitularEnmascaradoTest` (HTML y estado de Livewire del listado y del alta, y la búsqueda global
   apagada).
-- Lo que muestra el buscador de titulares lo sigue decidiendo el sistema adoptante (`BuscaTitulares::buscar()`):
-  un buscador que arme su etiqueta con el documento completo lo vuelve a exponer en el selector del alta.
+- **Las opciones del buscador del alta pasaban sin filtrar.** La etiqueta la escribe el sistema adoptante
+  (`BuscaTitulares::buscar()`) y uno que la arme con el documento entero lo exponía en el selector, con el mismo
+  efecto que el listado. Ahora el panel sanea cada opción antes de entregarla (clase nueva `EtiquetaSaneada`): el
+  documento del propio titular, tal como lo devuelve `titularDocumento()`, se reemplaza por su versión
+  enmascarada, y todo lo que tenga forma de RUN chileno (con o sin puntos, con o sin guion, verificador k o K) se
+  enmascara igual. También se sanea el aviso del alta, que repite el motivo que escribe el verificador del
+  adoptante. Límite: un documento extranjero que la etiqueta escriba de otra forma que `titularDocumento()` no se
+  reconoce. Candado: `EtiquetasDelAltaSaneadasTest`, con el buscador de pruebas que entrega el documento completo.
+- **La credencial del alta se podía probar sin límite.** Ahora, con 5 credenciales equivocadas en 15 minutos por
+  funcionario o por titular, el alta deja de verificar hasta que pase la ventana (`RateLimiter`; un acierto limpia
+  los fallos). El aviso es el mismo para los dos topes y no dice nada del titular. Cada fallo queda en la bitácora
+  de privacidad como `identidad.verificacion_fallida` y cada intento por encima del tope como
+  `identidad.verificacion_bloqueada`, sin lo tipeado. Candado: `IntentosDeCredencialDelAltaTest`.
 
 ### Qué hacer al subir
 
@@ -62,6 +74,12 @@ ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
   enmascarado (antes, completo). Si el sistema las usa en su buscador o las aserta en sus pruebas, cambian al
   subir. Para enmascarar el buscador propio (`BuscaTitulares::buscar()`) con el mismo formato:
   `Muni\Ui\Filament\Privacidad\DocumentoEnmascarado::de($documento)`.
+- Panel ARCOP, buscador del alta: el panel sanea las opciones, pero **el sistema debe entregar la etiqueta ya
+  enmascarada** desde `BuscaTitulares::buscar()`. Es la única protección para un documento que no sea RUN y que la
+  etiqueta escriba distinto de `titularDocumento()`. Con `DocumentoEnmascarado::de()` queda con el mismo formato.
+- Panel ARCOP, alta: tras 5 credenciales equivocadas en 15 minutos (por funcionario o por titular) el alta muestra
+  «Demasiados intentos de verificación». La caché tiene que ser la compartida entre procesos (Redis, base de datos)
+  para que el tope valga entre los workers de Octane. Los fallos aparecen en la bitácora de privacidad.
 
 ## [0.23.1] - 2026-11-30
 
