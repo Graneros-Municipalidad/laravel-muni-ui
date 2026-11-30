@@ -330,6 +330,20 @@
 .fi-btn { border-radius:11px !important; font-weight:600; }
 .fi-btn.fi-color-primary, .fi-btn-color-primary { box-shadow:0 10px 22px -10px rgba(13,58,68,.55); background-image:linear-gradient(180deg,rgba(255,255,255,.1),transparent); }
 .fi-btn:active { transform:translateY(1px); }
+/* FOCO DEL BOTÓN DE COLOR (WCAG 2.4.7 y 1.4.11). Filament apaga el contorno de todo
+   `.fi-btn` (`outline-none`) y dibuja el foco como `box-shadow` (`ring-2`) dentro de
+   `@layer components`. La sombra decorativa del primario, aquí arriba y SIN capa, lo
+   reemplazaba: en el acceso de un sistema «Entrar» no cambiaba un píxel con el foco
+   (0.19 a 0.23.1). Y el anillo de Filament en un botón de color es color-500 al 50 %:
+   1,37–2,22:1 sobre el papel. Contorno propio con --muni-focus (petróleo en claro,
+   celeste en oscuro), sin capa y con !important como el foco del campo. Medido:
+   6,35:1 o más en claro y 8,18:1 o más en oscuro. El lima de la barra lateral no
+   sirve fuera de ella: 1,24–1,47:1 sobre el papel. `z-index:1`: en un grupo, el
+   botón vecino pintaría encima del contorno. Los alternadores (label, aria-pressed)
+   quedan fuera: tienen otro anillo y otro estado. Candado: FocoDelBotonDelPanelTest. */
+.fi-btn.fi-color-primary:not(label):not([aria-pressed]):focus-visible,
+.fi-btn-color-primary:focus-visible,
+.fi-btn.fi-color:not(label):not([aria-pressed]):focus-visible { outline:3px solid var(--muni-focus) !important; outline-offset:2px; z-index:1; }
 .fi-badge { font-weight:700; border-radius:8px; }
 .fi-input-wrp { border-radius:11px !important; }
 /* EL BORDE DEL CAMPO va en `@layer components` y con --muni-field-border.
