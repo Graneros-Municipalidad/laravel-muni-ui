@@ -30,6 +30,7 @@ use Muni\Shared\Privacidad\Ciclo\PreviaDeSupresion;
 use Muni\Shared\Privacidad\Ciclo\ResultadosDisponibles;
 use Muni\Shared\Privacidad\Ciclo\SeparacionDeFunciones;
 use Muni\Shared\Privacidad\Contratos\BuscaTitulares;
+use Muni\Shared\Privacidad\Contratos\DescribeComoSeBusca;
 use Muni\Shared\Privacidad\Contratos\PropagaSupresion;
 use Muni\Shared\Privacidad\Contratos\TitularDeDatos;
 use Muni\Shared\Privacidad\DiscoEvidenciaNoConfigurado;
@@ -48,6 +49,7 @@ use Muni\Shared\Privacidad\SupresionNoPropagada;
 use Muni\Shared\Privacidad\TipoDeSolicitud;
 use Muni\Ui\Filament\Privacidad\SolicitudResource\Pages\CreateSolicitud;
 use Muni\Ui\Filament\Privacidad\SolicitudResource\Pages\ListSolicitudes;
+use ReflectionMethod;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -75,6 +77,13 @@ use Throwable;
  */
 class SolicitudResource extends Resource
 {
+    /**
+     * La ayuda bajo el selector de titular cuando el buscador del adoptante no
+     * dice por qué datos busca ({@see DescribeComoSeBusca} es opcional). No
+     * nombra ningún campo: el panel no conoce el esquema del adoptante.
+     */
+    public const AYUDA_DE_BUSQUEDA_POR_DEFECTO = 'Escribe un dato del titular registrado en este sistema para buscarlo.';
+
     protected static ?string $model = Solicitud::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
@@ -185,7 +194,7 @@ class SolicitudResource extends Resource
                 ->schema([
                     Select::make('titular_id')
                         ->label('Titular de los datos')
-                        ->helperText(self::plugin()->buscador()->comoSeBusca())
+                        ->helperText(self::comoSeBuscaTitular())
                         ->required()
                         ->searchable()
                         ->getSearchResultsUsing(fn (string $search): array => self::buscarTitulares($search))
@@ -283,6 +292,38 @@ class SolicitudResource extends Resource
         }
 
         return $disco;
+    }
+
+    /**
+     * El texto de ayuda del selector de titular: el del buscador si lo declara,
+     * y si no, el texto por defecto. `BuscaTitulares` no exige `comoSeBusca()` y
+     * llamarlo a ciegas era un 500 en el alta con un buscador que cumplía el
+     * contrato. Con laravel-muni-shared < 1.27 la interfaz no existe y el
+     * `instanceof` da falso sin error.
+     *
+     * Un texto en blanco también cae al texto por defecto: Filament no
+     * renderiza un `helperText` vacío y el campo quedaría sin ayuda. El texto
+     * va a `helperText()` como string, así que Filament lo escapa.
+     */
+    private static function comoSeBuscaTitular(): string
+    {
+        $buscador = self::plugin()->buscador();
+        $texto = null;
+
+        if ($buscador instanceof DescribeComoSeBusca) {
+            $texto = $buscador->comoSeBusca();
+        } elseif (method_exists($buscador, 'comoSeBusca') && (new ReflectionMethod($buscador, 'comoSeBusca'))->isPublic()) {
+            // TRANSICIÓN: se quita en la próxima menor (0.24.0). Los buscadores
+            // escritos antes de DescribeComoSeBusca (discapacidad, seguridad) ya
+            // tienen comoSeBusca() sin la interfaz; se respeta su texto mientras
+            // agregan el `implements`. method_exists() solo no alcanza: también
+            // es verdadero para un método protegido o privado, e invocarlo desde
+            // acá sería otro 500. Sin la interfaz el tipo de retorno no está
+            // garantizado, por eso el is_string de abajo.
+            $texto = $buscador->comoSeBusca();
+        }
+
+        return is_string($texto) && trim($texto) !== '' ? $texto : self::AYUDA_DE_BUSQUEDA_POR_DEFECTO;
     }
 
     /**
