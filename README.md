@@ -16,13 +16,13 @@ panel de datos (topbar, KPIs, tabla densa, filtros, badges).
 | Livewire | no es dependencia: los componentes son Blade y funcionan en Livewire 3 y 4 | `composer.json`, `registry.json` |
 | Componentes | 90 | `resources/views/components/*.blade.php` y `registry.json`, contados |
 | Pruebas | 1.136 casos `it`/`test` declarados en 83 archivos de Pest, más 15 bancos de navegador en `tests/navegador/` | contados sobre `develop`; los datasets multiplican lo que se ejecuta |
-| Corrida local sobre 0.23.0 | 2026-11-30: PHPStan sin errores; Pest 1.561 pasaron, 28 omitidas (las de Chromium), 7.597 aserciones, contra Filament 5.10.3 y Laravel 13.38.0 | corrida en el Xeon, fuera del CI |
+| Corrida local sobre 0.23.0 | 2026-11-30: Pint, PHPStan y gitleaks (rango 0.22.1..0.23.0) sin hallazgos; Pest 1.561 pasaron, 28 omitidas (las de Chromium), 7.597 aserciones, contra Filament 5.10.3 / Laravel 13.38.0 y contra Filament 5.12.2 / Laravel 13.44.1 | corrida en el Xeon, fuera del CI |
 | Última corrida completa de CI en `develop` | 2026-11-14 (`97a9df5`, 0.22.1): 1.528 pasaron, 28 omitidas, 7.534 aserciones | registro del workflow `CI` |
 
 **Sin verificar:** las versiones 0.22.2 a 0.23.0 se fusionaron sin que el workflow `CI` corriera:
 está desactivado a mano en GitHub y los PR #48, #49 y #50 no tienen ninguna verificación
-registrada. La corrida local del 30 de noviembre da verde, pero no cubre los bancos de Chromium, Pint, el
-catálogo ni versiones de dependencias posteriores a las instaladas. Está anotado en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
+registrada. La corrida local del 30 de noviembre da verde, pero no cubre los bancos de Chromium ni el
+catálogo. Está anotado en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
 
 Este paquete no se despliega: es una biblioteca. Lo que llega a producción es lo que cada sistema
 republica al subir de versión (ver «Al subir de versión»).
