@@ -3,15 +3,19 @@
 use Filament\Facades\Filament;
 use Filament\Notifications\NotificationMailbox;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
+use Muni\Shared\Privacidad\Contratos\VerificadorIdentidad;
 use Muni\Shared\Privacidad\Modelos\EntradaBitacora;
 use Muni\Shared\Privacidad\Modelos\Solicitud;
+use Muni\Shared\Privacidad\ResultadoVerificacion;
 use Muni\Shared\Privacidad\Solicitante;
 use Muni\Shared\Privacidad\TipoDeSolicitud;
 use Muni\Ui\Filament\Privacidad\SolicitudResource\Pages\CreateSolicitud;
 use Muni\Ui\Tests\Fixtures\UsuarioDePrueba;
 use Muni\Ui\Tests\Fixtures\Vecino;
+use Muni\Ui\Tests\Fixtures\VerificadorDePadron;
 
 use function Pest\Livewire\livewire;
 
@@ -210,4 +214,109 @@ it('un intento rechazado por el tope también queda en la bitácora y no llega a
 
     expect(EntradaBitacora::where('evento', 'identidad.verificacion_fallida')->count())->toBe(5)
         ->and(EntradaBitacora::where('evento', 'identidad.verificacion_bloqueada')->count())->toBe(1);
+});
+
+// ─── El intento se reserva antes de verificar (Codex, 2026-12-01) ────────────
+
+/*
+ * Antes se miraba el contador, se llamaba al verificador y recién al final se
+ * sumaba el fallo. Dos altas enviadas a la vez veían las dos el contador bajo
+ * el tope y llegaban las dos al verificador: con suficientes peticiones en
+ * paralelo se probaban más de 5 credenciales por ventana. Ahora el intento se
+ * cuenta (de forma atómica, con el incremento de la caché) ANTES de verificar:
+ * cuando el verificador corre, el intento ya está contado, así que una
+ * petición concurrente lo ve y se frena en el tope.
+ */
+
+/** @return array{0: string, 1: string} las llaves del limitador: funcionario y titular */
+function llavesDelLimitador(UsuarioDePrueba $funcionaria, Vecino $vecina): array
+{
+    $prefijo = 'arcop-credencial:'.(string) config('privacidad.sistema').':';
+
+    return [
+        $prefijo.'funcionario:'.(string) $funcionaria->getKey(),
+        $prefijo.'titular:'.$vecina->getMorphClass().':'.(string) $vecina->getKey(),
+    ];
+}
+
+/**
+ * Enchufa un verificador que anota cuántos intentos ve contados en cada llave
+ * en el momento de verificar, y después decide como el del padrón.
+ *
+ * @param  array{0: string, 1: string}  $llaves
+ */
+function verificadorQueMiraElContador(array $llaves, ArrayObject $vistos): void
+{
+    app()->bind(VerificadorIdentidad::class, fn () => new class($llaves, $vistos) implements VerificadorIdentidad
+    {
+        /** @param array{0: string, 1: string} $llaves */
+        public function __construct(private array $llaves, private ArrayObject $vistos) {}
+
+        /** @param array<string, mixed> $contexto */
+        public function verificar(array $contexto): ResultadoVerificacion
+        {
+            $this->vistos->append(array_map(fn (string $llave): int => RateLimiter::attempts($llave), $this->llaves));
+
+            return (new VerificadorDePadron)->verificar($contexto);
+        }
+    });
+}
+
+it('cuando el verificador corre, el intento ya está contado en las dos llaves', function () {
+    $vecina = vecinaDelMeson();
+    $funcionaria = funcionariaDelMeson();
+    $this->actingAs($funcionaria);
+    $llaves = llavesDelLimitador($funcionaria, $vecina);
+    $vistos = new ArrayObject;
+    verificadorQueMiraElContador($llaves, $vistos);
+
+    intentarAlta($vecina, CREDENCIAL_EQUIVOCADA);
+    intentarAlta($vecina, CREDENCIAL_EQUIVOCADA);
+
+    expect($vistos->getArrayCopy())->toBe([[1, 1], [2, 2]])
+        // Un fallo cuenta una vez: la reserva ES el fallo, no se suma otro.
+        ->and(RateLimiter::attempts($llaves[0]))->toBe(2)
+        ->and(RateLimiter::attempts($llaves[1]))->toBe(2);
+});
+
+it('con 5 intentos en vuelo, el sexto no llega al verificador', function () {
+    $vecina = vecinaDelMeson();
+    $funcionaria = funcionariaDelMeson();
+    $this->actingAs($funcionaria);
+    $llaves = llavesDelLimitador($funcionaria, $vecina);
+
+    // Cinco altas de la misma funcionaria que ya reservaron su intento y
+    // siguen esperando al verificador (ninguna terminó ni dejó bitácora).
+    for ($i = 0; $i < 5; $i++) {
+        RateLimiter::hit($llaves[0], CreateSolicitud::VENTANA_DE_FALLOS_EN_SEGUNDOS);
+    }
+
+    $vistos = new ArrayObject;
+    verificadorQueMiraElContador($llaves, $vistos);
+
+    $avisos = intentarAlta($vecina, PADRON_DEL_TITULAR);
+
+    expect($vistos->count())->toBe(0)
+        ->and(Solicitud::count())->toBe(0)
+        ->and($avisos)->toContain(CreateSolicitud::AVISO_DE_TOPE_TITULO)
+        ->and(EntradaBitacora::where('evento', 'identidad.verificacion_bloqueada')->count())->toBe(1);
+});
+
+it('un intento frenado por el tope no gasta intentos de la otra llave', function () {
+    $funcionaria = funcionariaDelMeson();
+    $this->actingAs($funcionaria);
+    fallarVeces(vecinaDelMeson(), 5);
+
+    $otra = vecinaDelMeson('67890');
+    intentarAlta($otra, '67890');
+    intentarAlta($otra, '67890');
+
+    [$llaveFuncionaria, $llaveOtra] = llavesDelLimitador($funcionaria, $otra);
+
+    // El tope de la funcionaria sigue en 5 (no crece con cada rechazo) y la
+    // otra titular no carga con intentos que nunca se verificaron.
+    expect(RateLimiter::attempts($llaveOtra))->toBe(0)
+        ->and(RateLimiter::attempts($llaveFuncionaria))->toBe(5)
+        ->and(EntradaBitacora::where('evento', 'identidad.verificacion_bloqueada')->count())->toBe(2)
+        ->and(EntradaBitacora::where('evento', 'identidad.verificacion_fallida')->count())->toBe(5);
 });
