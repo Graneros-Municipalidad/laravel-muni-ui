@@ -188,6 +188,23 @@ Antes de subirla, lee [`docs/UPGRADE-0.21.0.md`](docs/UPGRADE-0.21.0.md).
   `--muni-muted` de cada rama: claro, oscuro y papel) y `--muni-panel-topbar-h` (`4rem`, el alto
   de la barra de Filament; no es `--muni-topbar-h`, la de `<x-muni::topbar>`).
 
+## [0.21.0] - 2026-10-02
+
+Entrada reconstruida el 2026-11-30 desde la etiqueta `v0.21.0` y `docs/UPGRADE-0.21.0.md`: la
+versión se publicó sin anotarse acá.
+
+### Accesibilidad
+
+- El borde de los campos dentro del panel Filament llega a 3:1 (WCAG 1.4.11): pasa de un beige de
+  1,4:1 a marrón en claro y petróleo en oscuro, y el token oscuro `--muni-field-border` cambia de
+  valor. La regla vive ahora en `@layer components`, así que una utilidad de Tailwind del sistema
+  le gana.
+- Cinco tokens nuevos o con valor nuevo y tres arreglos de accesibilidad alrededor del campo;
+  el detalle está en `docs/UPGRADE-0.21.0.md`.
+
+No renombra ni quita ninguna prop, slot, clase ni evento. Los sistemas con `MuniPanel` deben
+volver a publicar el CSS del tema.
+
 ## [0.20.1] - 2026-10-01
 
 Solo arreglos: el constraint `^0.20` sigue valiendo. No hay que volver a publicar nada.

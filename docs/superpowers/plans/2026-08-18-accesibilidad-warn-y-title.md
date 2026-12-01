@@ -1,5 +1,9 @@
 # Ámbar de aviso y título de auth-shell Implementation Plan
 
+> **Cerrado.** Las dos tareas están hechas: el ámbar en `a658cf5` (lo sostiene
+> `tests/ContrasteTokensTest.php`) y el título en `9d3d11a` (`tests/ShellsTituloTest.php`).
+> Las casillas de abajo quedaron sin marcar; se conserva el plan como registro (nota del 2026-11-30).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que el color de aviso pase WCAG 2.2 AA en modo claro y que `auth-shell` produzca un `<title>` limpio, con una prueba que impida que ambos defectos vuelvan.
