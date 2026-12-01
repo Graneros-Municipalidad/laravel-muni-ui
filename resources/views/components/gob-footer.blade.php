@@ -38,7 +38,7 @@
             </div>
             <div class="muni-gob-footer__col">
                 <h4>Tus datos</h4>
-                <p>Tratamos tus datos personales conforme a la <b>Ley 21.719</b>. La información no sale de los sistemas del municipio.</p>
+                <p>Tratamos tus datos personales conforme a la <b>Ley 19.628</b>. Estamos preparados para la <b>Ley 21.719</b>, que entra en vigencia el 15 de octubre de 2027. La información no sale de los sistemas del municipio.</p>
             </div>
         </div>
     </div>

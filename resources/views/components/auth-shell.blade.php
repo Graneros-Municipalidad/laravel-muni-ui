@@ -54,7 +54,7 @@
             @unless (isset($aside))
                 <div style="font-family:var(--muni-font-mono);font-size:12px;color:var(--muni-accent);letter-spacing:.08em;margin-bottom:14px;">ACCESO SEGURO</div>
                 <div style="font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-.02em;max-width:20ch;">Trámites de la ciudad, en un solo lugar.</div>
-                <p style="font-size:13.5px;color:var(--muni-muted);line-height:1.6;max-width:36ch;margin-top:12px;">Tus datos están protegidos bajo la Ley 21.719 y no salen del municipio.</p>
+                <p style="font-size:13.5px;color:var(--muni-muted);line-height:1.6;max-width:36ch;margin-top:12px;">Tus datos están protegidos bajo la Ley 19.628 y no salen del municipio. Estamos preparados para la Ley 21.719, que entra en vigencia el 15 de octubre de 2027.</p>
             @endunless
         </div>
         <div style="position:relative;font-size:11.5px;color:var(--muni-hint);">© {{ date('Y') }} {{ $system }}</div>

@@ -1,5 +1,5 @@
 <x-muni::checkbox name="acepta" label="Acepto el tratamiento de mis datos personales"
-    description="Conforme a la Ley 21.719. Puedes revocarlo en cualquier momento." />
+    description="Conforme a la Ley 19.628. Estamos preparados para la Ley 21.719, que entra en vigencia el 15 de octubre de 2027. Puedes revocarlo en cualquier momento." />
 
 <x-muni::checkbox name="notificar" checked>Avisarme por correo cuando cambie el estado</x-muni::checkbox>
 
