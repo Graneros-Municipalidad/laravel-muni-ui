@@ -12,7 +12,7 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
-Se publicará como **0.23.2** (corrección). En el tema del panel, **los sistemas con `MuniPanel` deben volver a
+Se publicará como **0.24.1** (corrección). En el tema del panel, **los sistemas con `MuniPanel` deben volver a
 publicar `muni-ui-filament.css`** (`php artisan vendor:publish --tag=muni-ui-filament --force`); subir el
 `composer.json` no aplica nada por sí solo. Además enmascara el documento del titular en el panel ARCOP (PHP,
 ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
@@ -81,9 +81,33 @@ ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
   «Demasiados intentos de verificación». La caché tiene que ser la compartida entre procesos (Redis, base de datos)
   para que el tope valga entre los workers de Octane. Los fallos aparecen en la bitácora de privacidad.
 
+## [0.24.0] - 2026-12-01
+
+Funcionalidad nueva. Nada que republicar ni que configurar: la acción usa el
+permiso de resolver que el sistema ya declaró en `PanelArcopPlugin::permisos()` y el disco
+`privacidad.disco_evidencia`.
+
+### Agregado
+
+- **Panel ARCOP: «Descargar el poder».** Quien resuelve una solicitud presentada por un representante puede
+  descargar el documento que acredita la representación; hasta ahora el alta lo guardaba y ninguna pantalla lo
+  entregaba. La acción aparece solo con el permiso de resolver y cuando la solicitud trae documento. Rechaza
+  solicitudes de otro sistema y rutas fuera de `acreditaciones/`, y entrega siempre como adjunto (nunca abre el
+  archivo en el navegador), con nombre `acreditacion-solicitud-<id>`.
+- **Evento nuevo en la bitácora del sistema adoptante: `acreditacion.consultada`**, con el usuario que
+  descargó y el id de la solicitud (sin la ruta ni el nombre del archivo). Un sistema que filtre o exporte la
+  bitácora por evento debe contarlo.
+
+### Obsoleto
+
+- **`comoSeBusca()` sin la interfaz `DescribeComoSeBusca` sigue funcionando en 0.24.0, pero queda obsoleto.**
+  La 0.23.1 anunciaba su retirada para esta versión; se pospone a **0.25.0** para no romper a los sistemas que
+  todavía no declaran `implements DescribeComoSeBusca`. Quien tenga un buscador con ese método debe agregar la
+  interfaz antes de subir a 0.25.0.
+
 ## [0.23.1] - 2026-11-30
 
-Se publicará como **0.23.1** (corrección). **No exige subir `muni-graneros/laravel-muni-shared`**: este paquete
+Corrección. **No exige subir `muni-graneros/laravel-muni-shared`**: este paquete
 la declara solo en `require-dev` y el panel funciona con la shared que ya tenga el sistema. Con shared
 **1.27.0 o posterior** el buscador puede implementar la interfaz opcional `DescribeComoSeBusca`; con una
 anterior no se rompe nada (se ve el texto del camino de transición o el texto por defecto). Nada que
@@ -102,14 +126,14 @@ republicar.
 
 ### Obsoleto
 
-- **Transición, se quita en la próxima menor (0.24.0):** un buscador que tiene un `comoSeBusca()` público pero
+- **Transición, se quita en 0.25.0 (pospuesta; esta nota decía 0.24.0):** un buscador que tiene un `comoSeBusca()` público pero
   NO implementa `DescribeComoSeBusca` (discapacidad y seguridad hoy) sigue mostrando su texto, siempre que el
-  método devuelva un texto no vacío. Desde 0.24.0 solo cuenta la interfaz.
+  método devuelva un texto no vacío. Desde 0.25.0 solo cuenta la interfaz.
 
 ### Qué hacer al subir
 
 - Si tu buscador ya tenía un método `comoSeBusca()` (discapacidad, seguridad), agrégale
-  `implements DescribeComoSeBusca` después de subir shared a 1.27, antes de muni-ui 0.24.0; hasta entonces su
+  `implements DescribeComoSeBusca` después de subir shared a 1.27, antes de muni-ui 0.25.0; hasta entonces su
   texto se sigue viendo.
 - El alias deprecado `Muni\Ui\Filament\Privacidad\Contratos\BuscaTitulares` sigue siendo una interfaz vacía:
   implementarlo NO declara la ayuda ni exige `comoSeBusca()`. Se saca en la próxima mayor.
