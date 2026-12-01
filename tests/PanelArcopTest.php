@@ -5,7 +5,10 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\NotificationMailbox;
 use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
 use Muni\Shared\Privacidad\Contratos\BuscaTitulares;
@@ -26,6 +29,9 @@ use Muni\Ui\Tests\Fixtures\BuscadorQueDescribe;
 use Muni\Ui\Tests\Fixtures\BuscadorSinAyuda;
 use Muni\Ui\Tests\Fixtures\UsuarioDePrueba;
 use Muni\Ui\Tests\Fixtures\Vecino;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 use function Pest\Livewire\livewire;
 
@@ -599,4 +605,162 @@ it('con el buscador sin ayuda se puede recibir una solicitud de punta a punta', 
     expect(Solicitud::where('titular_type', $vecina->getMorphClass())
         ->where('titular_id', $vecina->getKey())
         ->count())->toBe(1);
+});
+
+// ─── El poder del representante ──────────────────────────────────────────────
+
+function solicitudConPoder(string $ruta = 'acreditaciones/poder.pdf', string $contenido = '%PDF-1.4 poder de prueba'): Solicitud
+{
+    Storage::fake('evidencia');
+    Storage::disk('evidencia')->put($ruta, $contenido);
+
+    return app(Solicitudes::class)->registrar(
+        vecino(),
+        TipoDeSolicitud::Acceso,
+        'Lo pide su apoderada.',
+        new ResultadoVerificacion(true, 'padron_presencial'),
+        Solicitante::Apoderado,
+        'acreditaciones/poder.pdf',
+    );
+}
+
+/** Reescribe la ruta saltándose el módulo, como lo haría una fila manipulada. */
+function conRutaDeAcreditacion(Solicitud $solicitud, string $ruta): Solicitud
+{
+    DB::table('privacidad_solicitudes')->where('id', $solicitud->getKey())->update(['acreditacion_path' => $ruta]);
+
+    return $solicitud->refresh();
+}
+
+function cuerpoDe(StreamedResponse $respuesta): string
+{
+    ob_start();
+    $respuesta->sendContent();
+
+    return (string) ob_get_clean();
+}
+
+it('quien resuelve descarga el poder del representante como adjunto', function () {
+    $solicitud = solicitudConPoder();
+
+    $this->actingAs($this->resolutora);
+
+    $respuesta = SolicitudResource::acreditacion($solicitud);
+
+    expect($respuesta)->toBeInstanceOf(StreamedResponse::class)
+        ->and($respuesta->headers->get('Content-Disposition'))->toContain('attachment')
+        ->and($respuesta->headers->get('Content-Disposition'))->toContain('acreditacion-solicitud-'.$solicitud->getKey().'.pdf')
+        ->and($respuesta->headers->get('Content-Disposition'))->not->toContain('poder.pdf')
+        ->and($respuesta->headers->get('Content-Type'))->toBe('application/pdf')
+        ->and($respuesta->headers->get('X-Content-Type-Options'))->toBe('nosniff')
+        ->and($respuesta->headers->get('Cache-Control'))->toContain('no-store')
+        ->and(cuerpoDe($respuesta))->toBe('%PDF-1.4 poder de prueba');
+});
+
+it('cada descarga del poder queda en la bitácora con quien la hizo y sin la ruta', function () {
+    $solicitud = solicitudConPoder();
+
+    $this->actingAs($this->resolutora);
+
+    SolicitudResource::acreditacion($solicitud);
+
+    $entradas = EntradaBitacora::where('evento', 'acreditacion.consultada')->get();
+
+    expect($entradas)->toHaveCount(1)
+        ->and($entradas[0]->user_id)->toBe($this->resolutora->getKey())
+        ->and($entradas[0]->datos)->toBe(['solicitud_id' => $solicitud->getKey()])
+        ->and(json_encode($entradas[0]->datos))->not->toContain('acreditaciones');
+});
+
+it('sin el permiso de resolver no se descarga el poder ni queda rastro de entrega', function () {
+    $solicitud = solicitudConPoder();
+
+    $this->actingAs(funcionario(['view_any_solicitud', 'create_solicitud']));
+
+    livewire(ListSolicitudes::class)
+        ->assertActionHidden(TestAction::make('acreditacion')->table($solicitud));
+
+    expect(fn () => SolicitudResource::acreditacion($solicitud))
+        ->toThrow(function (HttpException $e) {
+            expect($e->getStatusCode())->toBe(403);
+        });
+
+    expect(EntradaBitacora::where('evento', 'acreditacion.consultada')->count())->toBe(0);
+});
+
+it('la acción solo aparece cuando la solicitud trae un documento de acreditación', function () {
+    $conPoder = solicitudConPoder();
+    $sinPoder = solicitudDePrueba(TipoDeSolicitud::Acceso, vecino());
+
+    $this->actingAs($this->resolutora);
+
+    livewire(ListSolicitudes::class)
+        ->assertActionVisible(TestAction::make('acreditacion')->table($conPoder))
+        ->assertActionHidden(TestAction::make('acreditacion')->table($sinPoder));
+});
+
+it('no entrega el poder de una solicitud de otro sistema del ecosistema', function () {
+    $solicitud = solicitudConPoder();
+    DB::table('privacidad_solicitudes')->where('id', $solicitud->getKey())->update(['sistema' => 'otro-municipio']);
+    $solicitud->refresh();
+
+    $this->actingAs($this->resolutora);
+
+    expect(fn () => SolicitudResource::acreditacion($solicitud))->toThrow(NotFoundHttpException::class);
+    expect(EntradaBitacora::where('evento', 'acreditacion.consultada')->count())->toBe(0);
+});
+
+it('no sirve una ruta que salga de la carpeta de acreditaciones', function (string $ruta) {
+    $solicitud = solicitudConPoder();
+    Storage::disk('evidencia')->put('secreto.txt', 'no debe salir');
+    Storage::disk('evidencia')->put('otra/poder.pdf', 'no debe salir');
+    $solicitud = conRutaDeAcreditacion($solicitud, $ruta);
+
+    $this->actingAs($this->resolutora);
+
+    expect(fn () => SolicitudResource::acreditacion($solicitud))->toThrow(Halt::class);
+    expect(avisos())->toContain('El documento no se puede entregar')
+        ->and(EntradaBitacora::where('evento', 'acreditacion.consultada')->count())->toBe(0);
+})->with([
+    'fuera de la carpeta' => 'secreto.txt',
+    'otra carpeta' => 'otra/poder.pdf',
+    'subiendo con puntos' => 'acreditaciones/../secreto.txt',
+    'ruta absoluta' => '/etc/passwd',
+    'barra invertida' => 'acreditaciones\\..\\secreto.txt',
+]);
+
+it('si el documento ya no está en el disco lo dice y no registra una entrega', function () {
+    $solicitud = solicitudConPoder();
+    Storage::disk('evidencia')->delete('acreditaciones/poder.pdf');
+
+    $this->actingAs($this->resolutora);
+
+    expect(fn () => SolicitudResource::acreditacion($solicitud))->toThrow(Halt::class);
+    expect(avisos())->toContain('El documento ya no está en el disco')
+        ->and(EntradaBitacora::where('evento', 'acreditacion.consultada')->count())->toBe(0);
+});
+
+it('un archivo de tipo inesperado sale como binario opaco, nunca como algo que el navegador abra', function () {
+    $solicitud = solicitudConPoder();
+    Storage::disk('evidencia')->put('acreditaciones/poder.html', '<script>alert(1)</script>');
+    $solicitud = conRutaDeAcreditacion($solicitud, 'acreditaciones/poder.html');
+
+    $this->actingAs($this->resolutora);
+
+    $respuesta = SolicitudResource::acreditacion($solicitud);
+
+    expect($respuesta->headers->get('Content-Type'))->toBe('application/octet-stream')
+        ->and($respuesta->headers->get('Content-Disposition'))->toContain('attachment')
+        ->and($respuesta->headers->get('Content-Disposition'))->toContain('acreditacion-solicitud-'.$solicitud->getKey().'.bin')
+        ->and($respuesta->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+});
+
+it('la extensión en mayúsculas se reconoce igual', function () {
+    $solicitud = solicitudConPoder();
+    Storage::disk('evidencia')->put('acreditaciones/PODER.PDF', '%PDF-1.4');
+    $solicitud = conRutaDeAcreditacion($solicitud, 'acreditaciones/PODER.PDF');
+
+    $this->actingAs($this->resolutora);
+
+    expect(SolicitudResource::acreditacion($solicitud)->headers->get('Content-Type'))->toBe('application/pdf');
 });

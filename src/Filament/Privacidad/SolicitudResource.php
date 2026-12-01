@@ -21,6 +21,7 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Muni\Shared\Privacidad\Ciclo\EntregaDeCopia;
 use Muni\Shared\Privacidad\Ciclo\EstadoDePlazo;
@@ -32,6 +33,7 @@ use Muni\Shared\Privacidad\Ciclo\SeparacionDeFunciones;
 use Muni\Shared\Privacidad\Contratos\BuscaTitulares;
 use Muni\Shared\Privacidad\Contratos\DescribeComoSeBusca;
 use Muni\Shared\Privacidad\Contratos\PropagaSupresion;
+use Muni\Shared\Privacidad\Contratos\RegistroDeEvidencia;
 use Muni\Shared\Privacidad\Contratos\TitularDeDatos;
 use Muni\Shared\Privacidad\DiscoEvidenciaNoConfigurado;
 use Muni\Shared\Privacidad\EstadoDeSolicitud;
@@ -313,7 +315,7 @@ class SolicitudResource extends Resource
         if ($buscador instanceof DescribeComoSeBusca) {
             $texto = $buscador->comoSeBusca();
         } elseif (method_exists($buscador, 'comoSeBusca') && (new ReflectionMethod($buscador, 'comoSeBusca'))->isPublic()) {
-            // TRANSICIÓN: se quita en la próxima menor (0.24.0). Los buscadores
+            // TRANSICIÓN: se quita en 0.25.0 (pospuesta; decía 0.24.0). Los buscadores
             // escritos antes de DescribeComoSeBusca (discapacidad, seguridad) ya
             // tienen comoSeBusca() sin la interfaz; se respeta su texto mientras
             // agregan el `implements`. method_exists() solo no alcanza: también
@@ -446,6 +448,7 @@ class SolicitudResource extends Resource
             ->recordActions([
                 self::accionTomar(),
                 self::accionExportar(),
+                self::accionAcreditacion(),
                 self::accionRectificar(),
                 self::accionSuprimir(),
                 self::accionResolver(),
@@ -918,6 +921,113 @@ class SolicitudResource extends Resource
             ->visible(fn (Solicitud $record): bool => self::canResolver()
                 && EntregaDeCopia::procede($record))
             ->action(fn (Solicitud $record): StreamedResponse => self::expediente($record));
+    }
+
+    /**
+     * Descarga el documento que acredita la representación.
+     *
+     * El alta lo guarda en el disco de evidencia y hasta ahora nadie podía
+     * leerlo: quien resuelve una solicitud presentada por un apoderado no tenía
+     * cómo revisar el poder. Es una descarga y no una vista previa: abrir un
+     * archivo subido por un tercero dentro del origen del panel es ejecutar su
+     * contenido con la sesión del funcionario.
+     */
+    private static function accionAcreditacion(): Action
+    {
+        return Action::make('acreditacion')
+            ->label('Descargar el poder')
+            ->icon('heroicon-o-document-arrow-down')
+            ->color('gray')
+            ->visible(fn (Solicitud $record): bool => self::canResolver()
+                && filled($record->acreditacion_path))
+            ->action(fn (Solicitud $record): StreamedResponse => self::acreditacion($record));
+    }
+
+    /**
+     * El poder del representante como descarga.
+     *
+     * Público por la misma razón que `expediente()`: la acción es privada y esto
+     * es lo que un test puede ejercitar sin montar el modal. Cada guardia cierra
+     * un vector distinto, y van en este orden a propósito:
+     *
+     *  1. Permiso, acá y no solo en `visible()`: ocultar un botón no impide que
+     *     una petición Livewire manipulada llame a la acción.
+     *  2. Sistema: la tabla la comparte todo el ecosistema; sin esto, un id de
+     *     otro sistema entregaría un documento que no es de este (IDOR).
+     *  3. Ruta: sale de la base de datos y se confía en ella solo si cae dentro
+     *     de `acreditaciones/`, sin `..`, `\` ni byte nulo (recorrido de rutas).
+     *  4. Existencia: un documento suprimido junto con el titular se avisa, y
+     *     no deja registro de una entrega que no ocurrió.
+     *  5. Rastro, ANTES de entregar: el acceso a un dato personal de un tercero
+     *     (Ley 21.719) queda con el usuario. En `datos` va solo el id: ni la
+     *     ruta ni el nombre del archivo.
+     *
+     * La respuesta es siempre adjunto, con `nosniff`, y el tipo sale de una lista
+     * cerrada por extensión, nunca de lo que diga el archivo: una extensión fuera
+     * de la lista sale como binario opaco. El nombre no es el original (puede
+     * traer datos del titular) y no se cachea.
+     */
+    public static function acreditacion(Solicitud $solicitud): StreamedResponse
+    {
+        abort_unless(self::canResolver(), 403);
+        abort_unless($solicitud->sistema === (string) config('privacidad.sistema'), 404);
+
+        $ruta = trim((string) $solicitud->acreditacion_path);
+
+        if ($ruta === ''
+            || ! str_starts_with($ruta, 'acreditaciones/')
+            || str_contains($ruta, '..')
+            || str_contains($ruta, '\\')
+            || str_contains($ruta, "\0")) {
+            self::avisarNegativa(
+                'El documento no se puede entregar',
+                'La solicitud no tiene un documento de acreditación válido. Avise a informática.',
+            );
+        }
+
+        $disco = Storage::disk(self::discoEvidencia());
+
+        if (! $disco->exists($ruta)) {
+            self::avisarNegativa(
+                'El documento ya no está en el disco',
+                'El documento de acreditación de esta solicitud no se encontró. Puede haberse suprimido junto con los datos del titular.',
+            );
+        }
+
+        app(RegistroDeEvidencia::class)->registrar(
+            'acreditacion.consultada',
+            ['solicitud_id' => $solicitud->getKey()],
+            $solicitud->titular,
+        );
+
+        $tipos = [
+            'pdf' => 'application/pdf',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+        ];
+        $extension = strtolower(pathinfo($ruta, PATHINFO_EXTENSION));
+        $tipo = $tipos[$extension] ?? 'application/octet-stream';
+        $extensionDeSalida = isset($tipos[$extension]) ? $extension : 'bin';
+
+        return response()->streamDownload(
+            function () use ($disco, $ruta): void {
+                $flujo = $disco->readStream($ruta);
+
+                if (is_resource($flujo)) {
+                    fpassthru($flujo);
+                    fclose($flujo);
+                }
+            },
+            'acreditacion-solicitud-'.$solicitud->getKey().'.'.$extensionDeSalida,
+            [
+                'Content-Type' => $tipo,
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'no-store, private',
+            ],
+            'attachment',
+        );
     }
 
     /**
