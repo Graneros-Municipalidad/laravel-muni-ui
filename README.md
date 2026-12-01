@@ -468,6 +468,12 @@ use Muni\Ui\Filament\Privacidad\PanelArcopPlugin;
 )
 ```
 
+Cuando la solicitud la presenta un representante, quien tiene el permiso de
+resolver ve la acción **«Descargar el poder»**: entrega el documento de
+acreditación como adjunto, nunca lo abre en el navegador. Cada descarga deja el
+evento `acreditacion.consultada` en la bitácora del sistema, con el usuario y el
+id de la solicitud.
+
 Lo que el sistema adoptante tiene que poner de su lado:
 
 1. `PRIVACIDAD_SISTEMA` en el `.env` (aísla sus solicitudes de las de los demás
@@ -479,7 +485,7 @@ Lo que el sistema adoptante tiene que poner de su lado:
    (existe desde laravel-muni-shared 1.27; este paquete no obliga a subirla), su
    `comoSeBusca()` es la ayuda bajo el selector de titular, como texto plano; si no
    la implementa, o devuelve un texto vacío, el panel muestra un texto por defecto.
-   (Hasta 0.24.0, un `comoSeBusca()` público sin la interfaz también se respeta,
+   (Hasta 0.25.0, un `comoSeBusca()` público sin la interfaz también se respeta,
    como transición.)
 4. Un `VerificadorIdentidad` enlazado en el contenedor: el panel no decide cómo
    se acredita la identidad, solo le entrega el contexto del mostrador.
