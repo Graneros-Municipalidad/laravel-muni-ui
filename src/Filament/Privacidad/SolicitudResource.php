@@ -232,6 +232,13 @@ class SolicitudResource extends Resource
                         // no resolviera, este es el candado que lo manda a
                         // `local` y no a `public`.
                         ->visibility('private')
+                        // La ruta la pone Filament al guardar el archivo subido,
+                        // nunca el navegador: sin esto, un string en el estado de
+                        // Livewire pasaba sin validar y «Descargar el poder»
+                        // entregaba el documento de otro expediente (IDOR). En el
+                        // alta no hay ruta previa legítima, así que solo vale un
+                        // archivo subido en esta misma petición.
+                        ->preventFilePathTampering()
                         // Lista cerrada. `image/*` dejaba pasar SVG, que es XML
                         // con scripts: abierto en el origen del panel corre con
                         // la sesión (y el MFA) del funcionario ya superados.
