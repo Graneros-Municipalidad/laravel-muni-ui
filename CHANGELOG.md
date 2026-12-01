@@ -12,6 +12,16 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Textos de privacidad con la fecha nueva de la Ley 21.719.** La Ley 21.855 la hizo entrar en
+  vigencia el 15 de octubre de 2027; hasta entonces rige la Ley 19.628. El pie `gob-footer`, el
+  panel lateral de `auth-shell`, el ejemplo de `checkbox`, el catálogo y las maquetas de `demo/`
+  ya no dicen que la 21.719 rige hoy: dicen que se tratan los datos conforme a la Ley 19.628 y que
+  estamos preparados para la Ley 21.719, que entra en vigencia el 15 de octubre de 2027. Solo
+  texto: nada que configurar. Un sistema que publicó esas vistas (`vendor:publish`) tiene que
+  volver a publicarlas para ver el texto nuevo.
+
 ## [0.24.0] - 2026-12-01
 
 Funcionalidad nueva. Nada que republicar ni que configurar: la acción usa el
