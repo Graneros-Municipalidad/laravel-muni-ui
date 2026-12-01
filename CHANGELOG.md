@@ -12,7 +12,9 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
-Se publicará como **0.24.0** (funcionalidad nueva). Nada que republicar ni que configurar: la acción usa el
+## [0.24.0] - 2026-12-01
+
+Funcionalidad nueva. Nada que republicar ni que configurar: la acción usa el
 permiso de resolver que el sistema ya declaró en `PanelArcopPlugin::permisos()` y el disco
 `privacidad.disco_evidencia`.
 
