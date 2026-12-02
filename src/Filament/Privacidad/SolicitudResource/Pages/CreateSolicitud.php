@@ -84,10 +84,10 @@ class CreateSolicitud extends CreateRecord
         $solicitante = Solicitante::from((string) $data['solicitante']);
         $llaves = $this->llavesDeIntentos($titular);
 
-        // Antes de verificar: un intento por encima del tope no llega al
-        // verificador, así que tampoco sirve para saber si la credencial era
-        // la correcta.
-        if ($this->alcanzoElTope($llaves)) {
+        // Se reserva antes de verificar: un intento por encima del tope no llega
+        // al verificador, así que tampoco sirve para saber si la credencial era
+        // la correcta, y altas simultáneas no pasan todas bajo el tope.
+        if (! $this->reservarIntento($llaves)) {
             app(RegistroDeEvidencia::class)->registrar('identidad.verificacion_bloqueada', [], $titular);
 
             $this->rechazar(self::AVISO_DE_TOPE_TITULO, self::AVISO_DE_TOPE_CUERPO);
@@ -104,7 +104,7 @@ class CreateSolicitud extends CreateRecord
             'funcionario_id' => auth()->id(),
         ]);
 
-        $this->contarIntento($verificacion->verificado, $verificacion->metodo, $llaves, $titular);
+        $this->cerrarIntento($verificacion->verificado, $verificacion->metodo, $llaves, $titular);
 
         try {
             return app(Solicitudes::class)->registrar(
@@ -176,25 +176,43 @@ class CreateSolicitud extends CreateRecord
         ];
     }
 
-    /** @param  array{0: string, 1: string}  $llaves */
-    private function alcanzoElTope(array $llaves): bool
+    /**
+     * Cuenta el intento en las dos llaves ANTES de verificar, con el incremento
+     * atómico de la caché. Si alguna queda por encima del tope, devuelve la
+     * reserva en las dos (el intento no llegó al verificador) y avisa que no.
+     *
+     * Si el verificador lanza una excepción, la reserva queda contada: falla
+     * cerrado, sin `try/finally` que la devuelva.
+     *
+     * @param  array{0: string, 1: string}  $llaves
+     */
+    private function reservarIntento(array $llaves): bool
     {
+        $conteos = [];
+
         foreach ($llaves as $llave) {
-            if (RateLimiter::tooManyAttempts($llave, self::MAXIMO_FALLOS_DE_CREDENCIAL)) {
-                return true;
-            }
+            $conteos[] = RateLimiter::increment($llave, self::VENTANA_DE_FALLOS_EN_SEGUNDOS);
+        }
+
+        if (max($conteos) <= self::MAXIMO_FALLOS_DE_CREDENCIAL) {
+            return true;
+        }
+
+        foreach ($llaves as $llave) {
+            RateLimiter::decrement($llave, self::VENTANA_DE_FALLOS_EN_SEGUNDOS);
         }
 
         return false;
     }
 
     /**
-     * Un acierto limpia los fallos previos; un fallo suma en las dos llaves y
-     * queda en la bitácora de privacidad con el método, nunca con lo tipeado.
+     * Un acierto limpia los intentos reservados; un fallo ya quedó contado por
+     * la reserva y solo queda en la bitácora de privacidad con el método, nunca
+     * con lo tipeado.
      *
      * @param  array{0: string, 1: string}  $llaves
      */
-    private function contarIntento(bool $verificado, string $metodo, array $llaves, Model&TitularDeDatos $titular): void
+    private function cerrarIntento(bool $verificado, string $metodo, array $llaves, Model&TitularDeDatos $titular): void
     {
         if ($verificado) {
             foreach ($llaves as $llave) {
@@ -202,10 +220,6 @@ class CreateSolicitud extends CreateRecord
             }
 
             return;
-        }
-
-        foreach ($llaves as $llave) {
-            RateLimiter::hit($llave, self::VENTANA_DE_FALLOS_EN_SEGUNDOS);
         }
 
         app(RegistroDeEvidencia::class)->registrar('identidad.verificacion_fallida', ['metodo' => $metodo], $titular);
