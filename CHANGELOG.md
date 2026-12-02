@@ -64,6 +64,12 @@ ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
   los fallos). El aviso es el mismo para los dos topes y no dice nada del titular. Cada fallo queda en la bitácora
   de privacidad como `identidad.verificacion_fallida` y cada intento por encima del tope como
   `identidad.verificacion_bloqueada`, sin lo tipeado. Candado: `IntentosDeCredencialDelAltaTest`.
+- **El poder del representante aceptaba una ruta puesta desde el navegador** (IDOR, preexistente desde 0.22). El
+  campo `acreditacion_path` del alta no activaba `preventFilePathTampering()`: un string en el estado de Livewire se
+  guardaba sin validar y «Descargar el poder» entregaba el documento de otro expediente (o de otro sistema si
+  comparten disco). Ahora solo se acepta un archivo subido en la misma petición. Además, el tope de credenciales
+  reserva el intento de forma atómica (`RateLimiter::increment`) antes de llamar al verificador: altas enviadas a
+  la vez ya no pasan juntas bajo el tope. Candados: `PanelArcopTest` e `IntentosDeCredencialDelAltaTest`.
 
 ### Qué hacer al subir
 
