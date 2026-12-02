@@ -232,6 +232,13 @@ class SolicitudResource extends Resource
                         // no resolviera, este es el candado que lo manda a
                         // `local` y no a `public`.
                         ->visibility('private')
+                        // La ruta la pone Filament al guardar el archivo subido,
+                        // nunca el navegador: sin esto, un string en el estado de
+                        // Livewire pasaba sin validar y «Descargar el poder»
+                        // entregaba el documento de otro expediente (IDOR). En el
+                        // alta no hay ruta previa legítima, así que solo vale un
+                        // archivo subido en esta misma petición.
+                        ->preventFilePathTampering()
                         // Lista cerrada. `image/*` dejaba pasar SVG, que es XML
                         // con scripts: abierto en el origen del panel corre con
                         // la sesión (y el MFA) del funcionario ya superados.
@@ -344,21 +351,33 @@ class SolicitudResource extends Resource
      */
     public static function buscarTitulares(string $search): array
     {
-        return self::plugin()->buscador()->buscar($search);
+        $buscador = self::plugin()->buscador();
+        $saneadas = [];
+
+        // La etiqueta la escribe el adoptante, y uno descuidado pone ahí el
+        // documento entero: el panel la sanea antes de entregarla al selector.
+        foreach ($buscador->buscar($search) as $clave => $etiqueta) {
+            $saneadas[$clave] = EtiquetaSaneada::deTitular((string) $etiqueta, $buscador->encontrar($clave));
+        }
+
+        return $saneadas;
     }
 
     /**
      * Cómo se nombra a un titular en pantalla: por el contrato, nunca por
      * columnas del adoptante.
      *
-     * El documento se muestra TAL COMO lo devuelve `titularDocumento()` y no
-     * reformateado: hay registros con pasaporte y hay sistemas que no
-     * identifican por RUT, y darle formato de RUT a eso los vuelve
-     * irreconocibles en el buscador.
+     * El documento va ENMASCARADO ({@see DocumentoEnmascarado}): el alta
+     * verifica la identidad con la cédula en el mesón, y un documento completo
+     * en pantalla se copiaría al campo «credencial» sin tenerla delante. No se
+     * le da formato de RUT a lo que no lo es: hay registros con pasaporte y hay
+     * sistemas que no identifican por RUT.
      */
     public static function etiquetaDeTitular(?TitularDeDatos $titular): ?string
     {
-        return EtiquetaDeTitular::de($titular);
+        return $titular === null
+            ? null
+            : EtiquetaSaneada::texto($titular->titularNombre()).' — '.DocumentoEnmascarado::de($titular->titularDocumento());
     }
 
     /** Un tercero tiene que acompañar el documento; el titular solo acredita su identidad. */
@@ -1204,7 +1223,7 @@ class SolicitudResource extends Resource
         Notification::make()
             ->danger()
             ->title($titulo)
-            ->body($mensaje)
+            ->body(EtiquetaSaneada::texto($mensaje))
             ->persistent()
             ->send();
 
@@ -1261,6 +1280,14 @@ class SolicitudResource extends Resource
      */
     public static function etiquetaTitular(Solicitud $solicitud): string
     {
+        $titular = self::estaAnonimizada($solicitud) ? null : $solicitud->titular;
+
+        if ($titular instanceof TitularDeDatos) {
+            return EtiquetaSaneada::texto($titular->titularNombre()).' ('.DocumentoEnmascarado::de($titular->titularDocumento()).')';
+        }
+
+        // Anonimizado, huérfano o un morph que no cumple el contrato: ninguno
+        // lleva documento, y cómo se nombra lo sigue decidiendo el módulo.
         return EtiquetaDeTitular::deLaSolicitud($solicitud);
     }
 
