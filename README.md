@@ -458,6 +458,57 @@ Lo que el sistema adoptante tiene que poner de su lado:
    se acredita la identidad, solo le entrega el contexto del mostrador.
 5. Sus permisos, si no usa los nombres por defecto.
 
+### El buscador y `comoSeBusca()`: cuándo es obligatorio y cuándo es opcional
+
+El formulario de recepción muestra bajo el selector de titular una ayuda que le
+pregunta al buscador del sistema **cómo se busca a una persona**. Ese método
+—`comoSeBusca(): string`— **no está en el contrato `BuscaTitulares`**: nadie lo
+exige, el panel no lo puede tipar y PHPStan no lo ve. Por eso la obligatoriedad
+depende de la versión del paquete, y conviene saberlo antes de montar nada:
+
+| Versión de `muni-ui` | ¿`comoSeBusca()` es obligatorio? | Qué pasa si el buscador no lo declara |
+| --- | --- | --- |
+| 0.23.0 o anterior | **Sí** | La pantalla «Nueva solicitud» responde **500** al abrirse. |
+| 0.23.1 a 0.24.x | No | Se muestra `SolicitudResource::AYUDA_DE_BUSQUEDA_POR_DEFECTO`. |
+| 0.25.0 en adelante | No, pero **solo cuenta la interfaz** | El método público sin `implements DescribeComoSeBusca` deja de mostrarse. |
+
+La trampa de la fila de arriba mordió a siete sistemas municipales: nacieron con
+un buscador que cumplía el contrato —y nada más— y el alta de solicitudes, la
+recepción de la Ley 21.719, respondía 500. No lo veía ni el análisis estático
+ni el CI: el error salía cuando un vecino pedía acceso a sus datos.
+
+Tres cosas que hay que respetar al declararlo:
+
+- **Público.** El panel lo llama desde afuera de la clase; un método
+  protegido o privado es otro 500 (con la 0.23.1 en adelante, en vez de eso,
+  el texto por defecto).
+- **Texto plano y no vacío.** Lo que devuelve se muestra como texto, escapado;
+  un texto en blanco cae al texto por defecto.
+- **La interfaz solo si la shared la trae.**
+  `Muni\Shared\Privacidad\Contratos\DescribeComoSeBusca` existe desde
+  `laravel-muni-shared` **1.27**. Con una shared anterior, declararla es un
+  **error fatal al cargar la clase** —el sistema no arranca—: en ese caso
+  declará el método público y nada más.
+
+```php
+use Muni\Shared\Privacidad\Contratos\BuscaTitulares;
+use Muni\Shared\Privacidad\Contratos\DescribeComoSeBusca;
+
+class BuscadorDePersonas implements BuscaTitulares, DescribeComoSeBusca
+{
+    /**
+     * Qué puede escribir quien atiende para encontrar al titular.
+     */
+    public function comoSeBusca(): string
+    {
+        return 'Busca por número de documento (con o sin puntos y guion), nombres o apellidos.';
+    }
+}
+```
+
+El sistema que todavía no sube la shared a 1.27 copia la clase sin la
+interfaz: el método público solo, y el texto se le respeta hasta la 0.25.0.
+
 ### Lo que este plugin NO hace, y hay que leerlo antes de montarlo
 
 **Heredar el panel da la superficie para recibir y resolver solicitudes; no hace

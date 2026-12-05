@@ -12,6 +12,18 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+### Documentado
+
+- **El README dice cuándo `comoSeBusca()` es obligatorio en el buscador de titulares.**
+  El método no está en el contrato `BuscaTitulares` —nadie lo exige, el panel no lo puede
+  tipar y PHPStan no lo ve—, así que su obligatoriedad depende de la versión del paquete:
+  con la **0.23.0 o anterior es obligatorio** (sin él el alta de solicitudes ARCOP
+  respondía 500), desde la 0.23.1 es opcional (sale un texto por defecto) y desde la
+  0.25.0 solo cuenta la interfaz `DescribeComoSeBusca`. La nota dice además que el
+  método tiene que ser **público** y que la interfaz **exige
+  `laravel-muni-shared` 1.27**: declararla con una shared anterior es un error fatal al
+  cargar la clase. Nada que republicar: es documentación.
+
 ## [0.24.0] - 2026-12-01
 
 Funcionalidad nueva. Nada que republicar ni que configurar: la acción usa el
