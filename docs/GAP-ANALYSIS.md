@@ -8,9 +8,10 @@ Después de fundir los que describían la misma pieza desde dominios distintos q
 fichas**: 16 reparaciones de lo que ya existe, 27 componentes nuevos y 12 composiciones de
 pantalla.
 
-**Este documento se poda a medida que se cierra trabajo.** Las seis fichas de la primera tanda ya
-salieron del cuerpo, las siete de la segunda y tres de la tercera también. Están resumidas en la
-sección 0 con su commit. **Quedan 3 pendientes.** Si una ficha sigue acá, sigue sin hacerse.
+**Este documento se poda a medida que se cierra trabajo.** Todas las fichas salieron del cuerpo y
+están resumidas en la sección 0 con su commit. **No queda ninguna ficha abierta** (poda del
+2026-11-30, contrastando cada una con su componente, su prueba y su commit). Lo que quedó sin
+comprobar de las últimas siete está dicho en la sección 1.
 
 ## Antes de leer: dos advertencias sobre este documento
 
@@ -99,86 +100,32 @@ BLOQUEANTE 1, barrida de las duraciones (punto 4 del juez):
 | `dashboard-shell` + `sidebar` | `eb446a0` | El menú móvil no abría —el burger tenía @click sin ningún x-data antecesor— y la lateral cerrada seguía recibiendo el foco. Reproducido en vivo: Tab aterrizaba en un enlace a x=-228px. |
 | `field` (prop muerta) | `d79d390` | Medido: cero consumidores pasan `name`. Se documenta como aceptada y sin efecto; emitir un `for` colgando habría convertido un contrato roto e inofensivo en una falla real de 4.1.2. |
 | `hoja` (era `doc-imprimible`) | `b12f1db` | El paquete aprende a imprimir: hoja carta con membrete, folio, firma y pie numerado, más las reglas base de @media print en las dos hojas de estilo. Sin plantillas de certificado, acta ni oficio: esas las fija la Ley 19.880 y el municipio. |
+| `tooltip` | `789d2a6` | La burbuja deja de ser decorativa, sin convertirse en el nombre del botón. Prueba: `AyudaBreveTest`. |
+| `combobox` | `f16359e` | Solo la fase A: formularios fuera de Filament. Prueba: `BuscadorEnListaLargaTest`. |
+| `popover` | `fab8085` | Sobre el atributo nativo `popover`, no sobre una reimplementación. Prueba: `PanelFlotanteTest`. |
+| `checkbox-group` | `d79d390` | Grupo de casillas como un solo campo, con fieldset y legend. Prueba: `GrupoDeCasillasTest`. |
+| `borde-de-superficie` | `e2986c1` | Token propio para el borde de las superficies flotantes. Prueba: `BordeDeSuperficieTest`. |
+| `ficha-persona` | `425c6f7` | Como pidió el juez, no es componente: es la composición `demo/persona.html` sobre `description-list`, `pii`, `tabs` y `timeline`, con reglas de impresión. Prueba de las pestañas: `PatronPestanasTest`. |
+| `vitrina` | `84f3568` | En `workbench/`, servida con `testbench serve` y generada recorriendo el directorio de componentes; `showcase.html` se borró en `425c6f7`. Pruebas: `VitrinaNavegableTest`, `GeneraVitrinaTest`. |
 
 Todas llevan prueba que falla si el defecto vuelve, y la suite pasó de 48 a 100 pruebas.
 
-## 1. Lo que hay que reparar antes de agregar nada
+## 1. Lo que quedó sin comprobar al podar
 
-Son defectos del paquete tal como está hoy. Van primero por una razón simple: agregar componentes
-nuevos sobre un cimiento roto multiplica el defecto por cada sistema que los adopte, y el
-ecosistema ya tiene nueve.
+Las secciones 1 a 3 (reparaciones, componentes y composiciones que faltaban) quedaron vacías el
+2026-11-30. El texto completo de cada ficha, con la objeción y la corrección exigida por su juez,
+sigue en el historial de git de este archivo.
 
-| Pieza | Prio | Qué resuelve | Trámite donde se usa | Esfuerzo |
-|---|---|---|---|---|
-| `tooltip` | 3 | La ayuda breve de un control, sobre todo de los botones de solo icono de las filas. | Los botones de icono de la fila del listado de patentes morosas (ver, anular, imprimir orden d… | bajo |
-
-## 2. Componentes que faltan
-
-| Pieza | Prio | Qué resuelve | Trámite donde se usa | Esfuerzo |
-|---|---|---|---|---|
-| `combobox` | 2 | Buscar y elegir un registro dentro de una lista larga escribiendo, en vez de desplegar mil opc… | El buscador de titular en la recepción de solicitudes ARCOP —el campo que hoy tapa el parche d… | alto |
-| `popover` | 2 | Un panel flotante anclado a un disparador, con contenido y controles dentro, que no bloquea la… | El panel de filtros por estado y fecha de la bandeja de solicitudes de Atención al Vecino; la … | medio |
-| `checkbox-group` | 2 | Un grupo de casillas como un solo campo: fieldset con legend, y el error del grupo dicho una v… | Los requisitos que marca el funcionario al recibir una solicitud de patente y las categorías d… | bajo |
-
-### `borde-de-superficie`
-
-**reparación** · prioridad 3 · esfuerzo bajo · **sin juez**
-
-**Qué resuelve.** El borde que separa una superficie flotante del fondo de la página.
-**Qué pasa hoy sin él.** Medido en navegador real al verificar `popover`: `--muni-border` contra el fondo de la página da **1,19:1 en claro y 1,52:1 en oscuro**. La separación real hoy la hace `--muni-shadow-lg`, no el borde, así que quien tenga las sombras desactivadas —o imprima, donde no salen— pierde el límite del panel. Afecta por igual a `popover`, `modal`, `dropdown` y `card`: no es un defecto de un componente, es de los tokens.
-**Lo más parecido que ya existe.** El precedente exacto es `--muni-field-border`, que se creó por la misma razón para los controles de formulario y se declaró en los **dos** CSS publicables.
-**Referencia que lo hace mejor.** No aplica: es una decisión de tokens del propio paquete.
-**Patrón.** ninguno
-**Teclas obligatorias.** ninguna
-**Alpine.** no
-**Riesgo.** WCAG 1.4.11 exige 3:1 para identificar un **componente de interfaz**; un panel delimitado además por sombra es discutible que caiga bajo ese criterio, y por eso esto es prioridad 3 y no 1. Lo que no es discutible es que en impresión la sombra no existe. Antes de tocar nada hay que decidir si el borde sube a 3:1 en todas las superficies —lo que endurece bastante el aspecto— o si se crea un token propio solo para las flotantes.
-**Dónde se usa.** Cualquier pantalla con panel flotante o tarjeta; y toda la impresión, donde la sombra no se dibuja.
-
-## 3. Composiciones de pantalla que faltan
-
-| Pieza | Prio | Qué resuelve | Trámite donde se usa | Esfuerzo |
-|---|---|---|---|---|
-| `ficha-persona` | 2 | La pantalla del sujeto: identidad arriba (foto, nombre, RUN en .muni-num, edad, domicilio, est… | Ficha del vecino en Atención al Vecino, ficha del titular en Licencias de Conducir, ficha de l… | medio |
-| `vitrina` | 2 | Una vitrina navegable, servida por el propio paquete, que muestra cada componente con sus vari… | No es un trámite: es la referencia que consultan los seis sistemas antes de inventar un compon… | medio |
-
-### `ficha-persona`
-
-**componente nuevo** · prioridad 2 · esfuerzo medio
-
-**Qué resuelve.** La pantalla del sujeto: identidad arriba (foto, nombre, RUN en .muni-num, edad, domicilio, estado) y debajo, en pestañas, todo lo que esa persona tiene en el municipio: trámites, documentos, citas, historial; acciones a la derecha.
-**Qué pasa hoy sin él.** El paquete tiene todas las piezas (avatar, badge, tabs, timeline, data-table) y ninguna demo que las componga alrededor de una PERSONA; demo/solicitud.html es la ficha de una solicitud. Falta además el bloque más repetido del corpus y de las propias demos: la lista de pares dato/valor (.kv en solicitud.html, kv en app.html, «lista de pares dato-valor» en Creative Tim y Flowbite), reimplementada a mano en cada demo y sin existir como componente ni patrón documentado.
-**Lo más parecido que ya existe.** demo/solicitud.html y el drawer de detalle de demo/app.html.
-**Referencia que lo hace mejor.** refs/ColorlibHQ_AdminLTE/src/html/pages/pages/profile.astro — Es la única que combina las tres capas que el mesón necesita —tarjeta de identidad, pestañas de actividad/historial y formulario de edición embebido en una pestaña— sin meter el formulario en un modal. La de Creative Tim aporta el bloque dato-valor, pero su cabecera panorámica gasta media pantalla y muestra personas distintas en cabecera y biografía: maqueta sin modelo.
-**Patrón.** Tabs (ya en tabs/tab-panel, con dos reparaciones pendientes: el panel no lleva id, ni aria-labelledby, ni tabindex="0")
-**Teclas obligatorias.** Tab recorre las acciones de identidad (Editar, Emitir certificado); UN solo Tab entra al tablist; ←/→ cambian de pestaña; El Tab siguiente cae DENTRO del panel activo (hoy no: sin tabindex="0" el foco salta el panel de solo texto); Dentro del panel: tabla con orden por teclado y paginación; Si la edición abre en drawer: foco atrapado, Esc devuelve al botón que lo abrió
-**Alpine.** core
-**Riesgo.** medio-alto: muestra PII completa (RUN, domicilio, teléfono y, en discapacidad, diagnóstico). Debe ser la primera consumidora de la bitácora (cada apertura se registra) y aplicar minimización: campos sensibles plegados o enmascarados, revelados con una acción trazada.
-**Dónde se usa.** Ficha del vecino en Atención al Vecino, ficha del titular en Licencias de Conducir, ficha de la persona inscrita en el Registro de Discapacidad, ficha del contribuyente en Patentes.
-
-> **Objeción del juez.** La mitigación que el propio candidato declara es imposible de construir aquí: `composer.json` solo requiere `illuminate/support` e `illuminate/view` — sin Livewire, sin Eloquent, sin auth, sin activitylog —, así que este paquete no puede «ser la primera consumidora de la bitácora» ni registrar aperturas; la trazabilidad de accesos de la Ley 21.719 vive en el host, no en un componente Blade. Y sin ese registro, lo que el paquete estaría distribuyendo a nueve sistemas es una pantalla que pone RUN, domicilio, teléfono y diagnóstico juntos por defecto: normaliza la sobreexposición y le da apariencia de estándar institucional. Objeción secundaria, no menor para este destino: no hay una sola regla `@media print` en todo `resources/`, y una ficha con pestañas imprime solo el panel activo — en un mesón que emite certificados y actas eso es un defecto funcional, no cosmético.
->
-> **Corrección exigida.** Partirlo en tres ítems que no se esperen entre sí. (1) **Reparación APG de `tabs`/`tab-panel`** — ítem propio, prioridad 1, no puede viajar dentro de una composición: `id` en el panel + `aria-controls`/`aria-labelledby` en ambas direcciones, `tabindex="0"` en el panel, Home/End, `$refs` + `.focus()` en las flechas, `aria-label` en el tablist y emitir `aria-selected`/`tabindex` estáticos desde Blade para el instante previo a Alpine. Esfuerzo: bajo, y desbloquea a todo consumidor de pestañas. (2) **`<x-muni::description-list>`** — ese sí es el componente que falta, con semántica `<dl>/<dt>/<dd>` (no el `div`+`span`+`b` de las demos, que no asocia etiqueta con valor para el lector de pantalla), valores mono opcionales vía `.muni-num`, y colapso a una columna bajo container query. Esfuerzo: bajo, no «medio». (3) **La ficha como demo y patrón documentado, no como componente**: `demo/persona.html` + una sección en el README que componga `page-header` + `avatar` + `badge` + `description-list` + `tabs` + `timeline` + `data-table`. No crear `<x-muni::ficha-persona>`: los cuatro sistemas tienen modelos de datos distintos y un componente con props para foto/RUN/domicilio/estado se forkea en el primer sistema que no calce. Sacar la bitácora del alcance del paquete: lo máximo que corresponde aquí es un `<x-muni::pii>` que sirva el campo enmascarado y, al revelarlo, dispare un evento DOM (`muni-pii-revelado`) que el host engancha a su propio registro — el paquete ofrece el gesto, el host prueba el cumplimiento. Añadir `@media print` a la ficha: al imprimir, todos los paneles visibles y sin controles.
-
-### `vitrina`
-
-**componente nuevo** · prioridad 2 · esfuerzo medio
-*Absorbe los candidatos propuestos por separado: `vitrina-componentes`.*
-
-**Qué resuelve.** Una vitrina navegable, servida por el propio paquete, que muestra cada componente con sus variantes y estados en los dos temas.
-**Qué pasa hoy sin él.** La única vitrina es demo/showcase.html: un HTML estático de 276 líneas escrito a mano que no usa ni un solo componente Blade. Y no está solo desactualizado: REDEFINE los tokens con valores propios distintos de muni-ui.css (--muni-bg:#f4f5f7 contra #f5f6f8; en oscuro --muni-accent:#f5a623 contra #f59e0b; --muni-hint:#8a90a0 contra #6b7280), así que quien copie de ahí se lleva una paleta cuyo contraste nunca se verificó. Con 53 componentes y seis sistemas consumidores, hoy la única forma de saber qué existe es leer docs/INVENTORY.md o listar el directorio de vistas.
-**Lo más parecido que ya existe.** demo/*.html (estático y divergente) y docs/INVENTORY.md (texto: no se puede mirar ni fotografiar).
-**Referencia que lo hace mejor.** Sneat — themeselection_sneat-bootstrap-html-laravel-admin-template-free/resources/views/content/user-interface/ui-alerts.blade.php (una ruta y un controlador por familia); TailAdmin — TailAdmin_free-react-tailwind-admin-dashboard/src/components/common/ComponentCard.tsx (tarjeta contenedora) — Sneat porque es Blade sobre Laravel: una ruta por familia, publicable desde el service provider detrás de una bandera de configuración, sin inventar infraestructura. TailAdmin porque su tarjeta contenedora es el envoltorio reutilizable que hace comparables todas las demostraciones sin escribir marcado a mano en cada una.
-**Patrón.** ninguno: es contenido
-**Teclas obligatorias.** Tab por todo lo interactivo de cada ficha; Enter y Space en el conmutador de tema; cada componente demostrado debe ser recorrible con teclado en la propia vitrina
-**Alpine.** core (solo el conmutador de tema y de densidad de la propia vitrina)
-**Riesgo.** Si la ruta se registra siempre, los seis sistemas exponen la vitrina en producción: tiene que ir detrás de config('muni-ui.vitrina'), desactivada por defecto, y NUNCA mostrar datos reales (RUT ficticios; un ejemplo con datos de una persona real sería tratamiento de datos personales sin base de licitud). Además pasa a ser la superficie de las capturas de verificación (escritorio y móvil × claro y oscuro × cuatro estados), así que su URL tiene que quedar fija o Playwright persigue rutas que cambian.
-**Dónde se usa.** No es un trámite: es la referencia que consultan los seis sistemas antes de inventar un componente, y el tablero contra el que se corren la regresión visual y las mediciones de contraste en ambos temas.
-
-> **Objeción del juez.** Es infraestructura de documentación compitiendo contra defectos reales: el propio `docs/INVENTORY.md` cuenta 13 componentes con color no seguro en oscuro, 36 sin `:focus-visible` propio y 41 sin prueba. La vitrina no arregla ni uno; solo los hace mirables. Un municipio con poco personal técnico obtiene más de cerrar esos 13 en oscuro que de una galería nueva. Y el modo de falla que se está repitiendo es justamente el de `showcase.html`: una vitrina escrita a mano que nadie actualiza y que termina divergiendo. La única defensa válida es que una vitrina Blade que consume `<x-muni::…>` no puede divergir por construcción — pero eso solo se cumple si las fichas se generan recorriendo el directorio de componentes, no si se escriben una por una; si se escriben a mano, la objeción se sostiene entera y el candidato no vale la deuda.
->
-> **Corrección exigida.** 1) Nada de ruta en el service provider ni de `config('muni-ui.vitrina')`: `orchestra/testbench v11.2.0` y `orchestra/workbench` YA están en `vendor/` como dev-deps. La vitrina va en `workbench/` (+ `testbench.yaml`), se sirve con `vendor/bin/testbench serve` y jamás se instala en los seis sistemas. Eso elimina de raíz el riesgo de exposición en producción que el propio candidato declara — no lo mitiga: lo borra. 2) El alcance debe incluir el destino de `demo/*.html`: son 13 archivos divergentes, no uno, ya auditados en `docs/INVENTORY.md:2108-2406`. La tarea cierra borrando `showcase.html` o dejándolos con un aviso de «no copiar tokens de aquí»; si sobreviven intactos, la paleta de 2,7:1 sigue en el repo y no se resolvió nada. 3) Corregir la justificación: el contraste de tokens ya se mide en PHP con los hex exactos (`tests/ContrasteTokensTest.php`), sin navegador y mejor. Lo que la vitrina aporta es el contraste COMPUESTO (texto sobre la superficie real del componente) y el anillo de foco renderizado — no repetir lo que ya está cubierto. 4) El esfuerzo «medio» solo es honesto para la vitrina navegable: no hay `package.json` ni Playwright en el repo, así que el arnés de regresión visual es una tarea aparte y no cabe en esta estimación. 5) Ni la vitrina ni la tarjeta contenedora tipo `ComponentCard` entran en `resources/views/components/` ni en el namespace `<x-muni::>`: son andamiaje de desarrollo, y si entran pasan a contarse como componentes 54 y 55 del inventario. 6) Los RUT de ejemplo, con dígito verificador válido pero inventados, escritos en el propio archivo de la vitrina: nunca sembrados desde el maestro de personas.
+La poda comprobó, para cada una de las últimas siete fichas, que existe el componente o la
+composición, su prueba y el commit que la cerró. **No se comprobó punto por punto la «corrección
+exigida»** de `ficha-persona` (que al imprimir salgan todos los paneles; el evento
+`muni-pii-revelado` sí está en `pii`) ni la de `vitrina` (el aviso de «no copiar tokens» en cada archivo de
+`demo/`). Tampoco se midió nada en navegador. `combobox` cubre solo la fase A; la fase dentro de
+Filament nunca se abrió como ficha.
 
 ## 4. Orden propuesto
+
+Las ocho tandas están cerradas. Se dejan como registro del orden en que se hizo el trabajo.
 
 Ocho tandas. La agrupación no es por tamaño sino por lo que comparten: piezas que se resuelven con
 el mismo trabajo de foco, o que forman parte de la misma pantalla, van juntas porque separarlas
@@ -216,7 +163,7 @@ La tabla es donde el funcionario pasa el día. Van juntas porque la cabecera, la
 - ~~`pagination`~~ — hecho en `5881996`
 - ~~`seleccion-lote`~~ — hecho en `7ccdc3a`
 - ~~`empty-state`~~ — hecho en `18bf15e`
-- `lista-registros`
+- ~~`lista-registros`~~ — hecho, ver la sección 0
 
 ### Tanda 4 — lo que el municipio imprime y lo que la ley exige registrar
 
@@ -238,46 +185,46 @@ El selector con búsqueda es el componente más caro de la lista y el que más s
 
 El menú alimentado por configuración con permiso por ítem es lo que evita que cada sistema reescriba su navegación. La plantilla de pantalla va al final de la tanda porque solo tiene sentido cuando las piezas que compone ya existen.
 
-- `nav-menu`
-- `nav-grupo`
-- `sidebar`
-- `dashboard-shell`
-- `breadcrumb`
-- `tabs-ruta`
-- `densidad`
-- `plantilla-pantalla`
+- ~~`nav-menu`~~ — hecho, ver la sección 0
+- ~~`nav-grupo`~~ — hecho, ver la sección 0
+- ~~`sidebar`~~ — hecho, ver la sección 0
+- ~~`dashboard-shell`~~ — hecho, ver la sección 0
+- ~~`breadcrumb`~~ — hecho, ver la sección 0
+- ~~`tabs-ruta`~~ — hecho, ver la sección 0
+- ~~`densidad`~~ — hecho, ver la sección 0
+- ~~`plantilla-pantalla`~~ — hecho, ver la sección 0
 
 ### Tanda 7 — pantallas completas
 
 Composiciones que se arman con lo anterior. Ninguna se puede hacer bien antes de tener sus piezas, así que van al final. La vitrina cierra el ciclo: es lo que permite a otro equipo ver qué existe antes de inventar un componente nuevo.
 
-- `ficha-persona`
-- `formulario-tramite`
-- `bandeja-trabajo`
-- `ajustes-cuenta`
-- `asistente`
-- `pantalla-resultado`
-- `vitrina`
+- ~~`ficha-persona`~~ — hecho, ver la sección 0
+- ~~`formulario-tramite`~~ — hecho, ver la sección 0
+- ~~`bandeja-trabajo`~~ — hecho, ver la sección 0
+- ~~`ajustes-cuenta`~~ — hecho, ver la sección 0
+- ~~`asistente`~~ — hecho, ver la sección 0
+- ~~`pantalla-resultado`~~ — hecho, ver la sección 0
+- ~~`vitrina`~~ — hecho, ver la sección 0
 
 ### Tanda 8 — lo que puede esperar
 
 Mejoras reales pero que no bloquean a nadie hoy, más dos piezas caras (el calendario y la agenda de horas) que conviene mirar recién cuando el resto esté firme.
 
-- `conmutador-tema`
-- `campo-clave`
-- `lista-descripcion`
-- `cargando`
-- `confirmar`
-- `sesion-expira`
-- `pantalla-bloqueo`
-- `ring`
-- `stat`
-- `alert`
-- `toast-host`
-- `gob-escudo`
-- `calendar`
-- `agenda-horas`
-- `kbd`
+- ~~`conmutador-tema`~~ — hecho, ver la sección 0
+- ~~`campo-clave`~~ — hecho, ver la sección 0
+- ~~`lista-descripcion`~~ — hecho, ver la sección 0
+- ~~`cargando`~~ — hecho, ver la sección 0
+- ~~`confirmar`~~ — hecho, ver la sección 0
+- ~~`sesion-expira`~~ — hecho, ver la sección 0
+- ~~`pantalla-bloqueo`~~ — hecho, ver la sección 0
+- ~~`ring`~~ — hecho, ver la sección 0
+- ~~`stat`~~ — hecho, ver la sección 0
+- ~~`alert`~~ — hecho, ver la sección 0
+- ~~`toast-host`~~ — hecho, ver la sección 0
+- ~~`gob-escudo`~~ — hecho, ver la sección 0
+- ~~`calendar`~~ — hecho, ver la sección 0
+- ~~`agenda-horas`~~ — hecho, ver la sección 0
+- ~~`kbd`~~ — hecho, ver la sección 0
 
 
 ## 5. Lo que se descartó
