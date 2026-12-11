@@ -24,5 +24,6 @@ dónde sale; lo que no se pudo comprobar va marcado «sin verificar». Quien cie
 | El README decía que los interactivos usan Alpine «sin plugins» | corregido el 2026-11-30: ocho componentes usan `x-trap` (plugin Focus) |
 | `docs/GAP-ANALYSIS.md` decía «quedan 3 pendientes» con siete fichas ya hechas | podado el 2026-11-30: las siete pasaron a la sección 0 con su commit y su prueba; lo que no se contrastó quedó escrito en su sección 1 |
 | El plan del 2026-08-18 seguía con las casillas sin marcar | nota de cierre al inicio del plan, 2026-11-30 |
+| Notas internas e infraestructura en el repo público: plan de `docs/superpowers/`, IPs y modelos de terminales en `demo/intranet-control-acceso.html`, correo personal en ejemplos | retirados el 2026-12-11 (rama `chore/claude-higiene-publica-20261211`) |
 | Versión 0.23.1 fuera de `develop` | PR #52 fusionado el 2026-11-30; etiqueta `v0.23.1` |
 | El poder del representante se guardaba y ninguna pantalla lo entregaba | acción «Descargar el poder», PR #55; publicada en 0.24.0 el 2026-12-01 |

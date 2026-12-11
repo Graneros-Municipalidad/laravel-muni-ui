@@ -124,7 +124,7 @@
             <h1>Ingresar</h1>
             <p class="sub">Accede a tu portal de trámites municipales.</p>
             <div style="margin-top:24px">
-                <div class="fg"><label class="lbl">Correo o RUT</label><input class="field" x-model="user" placeholder="vecino@graneros.cl"></div>
+                <div class="fg"><label class="lbl">Correo o RUT</label><input class="field" x-model="user" placeholder="vecino@example.test"></div>
                 <div class="fg"><label class="lbl">Contraseña</label><input class="field" type="password" x-model="pass" placeholder="••••••••" @keydown.enter="toStep2()"></div>
                 <div class="rowbtw"><label style="display:flex;align-items:center;gap:7px;color:var(--muni-muted);font-weight:500"><input type="checkbox" x-model="remember">Recordarme</label><a>¿Olvidaste tu contraseña?</a></div>
                 <button class="btn btn-p" @click="toStep2()" :disabled="!user||!pass">Continuar</button>
@@ -171,7 +171,7 @@ function auth(){
         dark:false, step:1, user:'', pass:'', remember:false,
         digits:['','','','','',''], error:'', cooldown:0, _t:null,
         get code(){ return this.digits.join(''); },
-        get masked(){ const u=this.user||'vecino@graneros.cl'; if(u.includes('@')){ const [a,b]=u.split('@'); return a.slice(0,2)+'•••@'+b; } return u.slice(0,3)+'•••'+u.slice(-1); },
+        get masked(){ const u=this.user||'vecino@example.test'; if(u.includes('@')){ const [a,b]=u.split('@'); return a.slice(0,2)+'•••@'+b; } return u.slice(0,3)+'•••'+u.slice(-1); },
         toStep2(){ if(!this.user||!this.pass) return; this.step=2; this.startCooldown(); this.$nextTick(()=>this.$refs.d0&&this.$refs.d0.focus()); },
         onInput(i,e){ const v=e.target.value.replace(/\D/g,''); if(v.length>1){ this.fill(v); return; } this.digits[i]=v; this.error=''; if(v&&i<5)this.$refs['d'+(i+1)].focus(); if(this.code.length===6)setTimeout(()=>this.verify(),150); },
         onKey(i,e){ if(e.key==='Backspace'&&!this.digits[i]&&i>0)this.$refs['d'+(i-1)].focus(); },

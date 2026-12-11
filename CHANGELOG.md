@@ -12,6 +12,19 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+Nada que republicar: no cambia ningún componente, solo demos, ejemplos y documentación.
+
+### Seguridad
+
+- **Higiene del repositorio público.** `demo/intranet-control-acceso.html` ya no muestra el modelo
+  ni las direcciones IP internas de los terminales de reconocimiento facial, ni la ubicación de cada
+  uno: el listado usa nombres genéricos y direcciones del rango de documentación `192.0.2.0/24`
+  (RFC 5737). Las demos de intranet usan `*.example.test` en lugar de los subdominios internos, y los
+  ejemplos de formularios (catálogo, pruebas y demos) usan correos `@example.test` en lugar de uno
+  personal. Se retira el plan de trabajo de `docs/superpowers/` y `.gitignore` deja fuera esas notas.
+- **`SECURITY.md` nuevo:** las vulnerabilidades se reportan en privado con el reporte privado de
+  vulnerabilidades de GitHub (pestaña *Security*), no en issues públicos.
+
 ## [0.24.0] - 2026-12-01
 
 Funcionalidad nueva. Nada que republicar ni que configurar: la acción usa el
