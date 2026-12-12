@@ -2907,7 +2907,7 @@ La tarjeta de Control de Acceso indica "Solo interno" + "Biométrico" como tags.
 **Título de la página:** `Control de Acceso — Intranet Municipal de Graneros` (línea 1).
 
 **Propósito:** landing interna del sistema de Control de Acceso y Asistencia (terminales
-Dahua de reconocimiento facial): qué hace el sistema, terminales conectados y su estado,
+de reconocimiento facial): qué hace el sistema, terminales conectados y su estado,
 accesos rápidos tras iniciar sesión.
 
 **Tema:** **fijo, un solo tema — y es oscuro por defecto** (no hay ningún claro ni toggle).
@@ -2962,9 +2962,9 @@ que en `intranet-hub.html`, línea 120).
 - Mismo patrón `.field:focus{outline:none;...}` sin indicador de foco real (línea 51).
 - Labels del formulario de acceso sin `for`/`id` (mismo problema que `intranet-hub.html`).
 
-**Notas:** menciona explícitamente el modelo de terminal `Dahua DHI-ASI3214A-W` y 4 IPs
-internas (`10.0.12.41–44`) como datos de ejemplo — coherente con que es contenido de demo,
-pero si estas IPs fueran reales convendría no publicarlas en un HTML público.
+**Notas:** los terminales del listado son ficticios: nombres genéricos («Edificio A», «Terminal
+de ejemplo») y direcciones del rango de documentación `192.0.2.0/24` (RFC 5737). El demo se
+publica en un repositorio público: no lleva modelos, ubicaciones ni IPs reales (cambio del 2026-12-11).
 
 ---
 
@@ -3510,9 +3510,7 @@ en absoluto).
   `FocoVisibleTest.php`, `MuniPanelTest.php`, `PanelArcopTest.php`, `ShellsTituloTest.php`,
   `TemaFilamentTest.php`.
 - **Automatización:** `.github/`, `.githooks/`, `.claude/`.
-- **Ledger SDD:** `.superpowers/sdd/` con su propio `.gitignore` y
-  `plan-laravel-muni-ui/task-1-brief.md` (un único hallazgo, MEDIA: `SolicitudResource.php:198-208`
-  acepta SVG con `openable()` ⇒ XSS almacenado en el panel).
+- **Ledger SDD:** `.superpowers/sdd/`, notas de trabajo locales que no se versionan.
 
 ### Qué excluye `.gitignore` (8 líneas)
 
@@ -3722,7 +3720,7 @@ Citas verbatim, con su origen.
     `hint` ni `required` (`:206`), `dashboard-shell` no documenta `title` (`:219`) y `error-page`
     no documenta `system` (`:220`). No hay props inventadas: el README omite, no fabula.
 
-11. **El plan `docs/superpowers/plans/2026-08-18-accesibilidad-warn-y-title.md` quedó como
+11. **El plan `docs/superpowers/plans/2026-08-18-accesibilidad-warn-y-title.md` (retirado del repo el 2026-12-11) quedó como
     documento histórico que ya no describe el repo.** Los dos defectos están corregidos, pero: el
     color elegido en disco es `#8a5a00` (5.38:1) y no el `#96590a` (5.11:1) del plan (`:40`,
     `:251`); los archivos de prueba se llaman `ContrasteTokensTest.php` y `ShellsTituloTest.php`,

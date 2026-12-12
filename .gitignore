@@ -24,3 +24,7 @@ demo/livewire3/vendor/
 demo/livewire3/composer.lock
 demo/livewire3/workbench/
 demo/livewire3/testbench.yaml
+
+# Planes y notas de trabajo de los agentes: el repo es público y no se versionan.
+/docs/superpowers/
+/.superpowers/
