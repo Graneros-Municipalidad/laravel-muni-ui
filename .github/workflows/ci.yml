@@ -32,6 +32,7 @@ jobs:
       # de verdad). Sin el token, `composer install` muere con un 404 que
       # despista: parece que el paquete no existe.
       - name: Credenciales del paquete privado
+        if: github.event_name != 'pull_request'
         env:
           COMPOSER_GH_TOKEN: ${{ secrets.COMPOSER_GH_TOKEN }}
         run: |
@@ -77,6 +78,7 @@ jobs:
           coverage: none
 
       - name: Credenciales del paquete privado
+        if: github.event_name != 'pull_request'
         env:
           COMPOSER_GH_TOKEN: ${{ secrets.COMPOSER_GH_TOKEN }}
         run: |
