@@ -12,6 +12,12 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
+### Dependencias
+
+- `axe-core` 4.14.1 (raíz y catálogo) y `playwright` 1.65.1 (catálogo): parches menores, sin saltos de
+  versión mayor. Son herramientas de desarrollo: no cambia la API ni hay que republicar artefactos. El
+  catálogo (`demo/catalogo.html`) se regenera idéntico, así que no cambia.
+
 ## [0.23.0] - 2026-11-24
 
 ### Añadido
