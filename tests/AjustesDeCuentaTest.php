@@ -914,7 +914,7 @@ function ajustesVitrinaBlade(): string
         .'danger-description="La cuenta deja de existir y el acceso se revoca en todos los sistemas."';
 
     $ranuras = '<x-slot:perfil><x-muni::card title="Datos personales">'
-        .'<x-muni::input label="Correo institucional" name="correo" value="c.bugueno@graneros.cl" /></x-muni::card></x-slot:perfil>'
+        .'<x-muni::input label="Correo institucional" name="correo" value="nombre.apellido@example.test" /></x-muni::card></x-slot:perfil>'
         .'<x-slot:preferencias><x-muni::card title="Accesibilidad">'
         .'<x-muni::switch label="Reducir animaciones" name="mov" /></x-muni::card></x-slot:preferencias>';
 

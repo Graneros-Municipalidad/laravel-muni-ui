@@ -15,7 +15,7 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 Se publicará como **0.24.1** (corrección). En el tema del panel, **los sistemas con `MuniPanel` deben volver a
 publicar `muni-ui-filament.css`** (`php artisan vendor:publish --tag=muni-ui-filament --force`); subir el
 `composer.json` no aplica nada por sí solo. Además enmascara el documento del titular en el panel ARCOP (PHP,
-ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
+ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias. Las demos, los ejemplos y la documentación también cambian (higiene del repositorio público, ver «Seguridad»); tampoco exigen republicar nada.
 
 ### Corregido
 
@@ -39,6 +39,14 @@ ver «Seguridad»): eso no exige republicar nada. No toca Blade ni dependencias.
 
 ### Seguridad
 
+- **Higiene del repositorio público.** `demo/intranet-control-acceso.html` ya no muestra el modelo
+  ni las direcciones IP internas de los terminales de reconocimiento facial, ni la ubicación de cada
+  uno: el listado usa nombres genéricos y direcciones del rango de documentación `192.0.2.0/24`
+  (RFC 5737). Las demos de intranet usan `*.example.test` en lugar de los subdominios internos, y los
+  ejemplos de formularios (catálogo, pruebas y demos) usan correos `@example.test` en lugar de uno
+  personal. Se retira el plan de trabajo de `docs/superpowers/` y `.gitignore` deja fuera esas notas.
+- **`SECURITY.md` nuevo:** las vulnerabilidades se reportan en privado con el reporte privado de
+  vulnerabilidades de GitHub (pestaña *Security*), no en issues públicos.
 - **El panel ARCOP mostraba el documento completo del titular** (Ley 21.719, minimización). La columna
   «Titular» del listado de solicitudes y la etiqueta del titular elegido en el alta armaban el texto con
   `titularDocumento()` entero, vía `EtiquetaDeTitular` de laravel-muni-shared. El alta verifica la identidad
@@ -262,6 +270,23 @@ Antes de subirla, lee [`docs/UPGRADE-0.21.0.md`](docs/UPGRADE-0.21.0.md).
   (`var(--muni-border-2)`), `--muni-select-chevron` (SVG en data-URI con el trazo del
   `--muni-muted` de cada rama: claro, oscuro y papel) y `--muni-panel-topbar-h` (`4rem`, el alto
   de la barra de Filament; no es `--muni-topbar-h`, la de `<x-muni::topbar>`).
+
+## [0.21.0] - 2026-10-02
+
+Entrada reconstruida el 2026-11-30 desde la etiqueta `v0.21.0` y `docs/UPGRADE-0.21.0.md`: la
+versión se publicó sin anotarse acá.
+
+### Accesibilidad
+
+- El borde de los campos dentro del panel Filament llega a 3:1 (WCAG 1.4.11): pasa de un beige de
+  1,4:1 a marrón en claro y petróleo en oscuro, y el token oscuro `--muni-field-border` cambia de
+  valor. La regla vive ahora en `@layer components`, así que una utilidad de Tailwind del sistema
+  le gana.
+- Cinco tokens nuevos o con valor nuevo y tres arreglos de accesibilidad alrededor del campo;
+  el detalle está en `docs/UPGRADE-0.21.0.md`.
+
+No renombra ni quita ninguna prop, slot, clase ni evento. Los sistemas con `MuniPanel` deben
+volver a publicar el CSS del tema.
 
 ## [0.20.1] - 2026-10-01
 
