@@ -12,6 +12,12 @@ use Illuminate\Support\ServiceProvider;
  */
 class MuniUiServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // Nombre y escudo del municipio (por omisión, Graneros).
+        $this->mergeConfigFrom(__DIR__.'/../config/muni-ui.php', 'muni-ui');
+    }
+
     public function boot(): void
     {
         // Componentes anónimos bajo <x-muni::...>. Los .blade.php viven en el paquete;
@@ -23,6 +29,12 @@ class MuniUiServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../resources/css/muni-ui.css' => resource_path('css/vendor/muni-ui.css'),
         ], 'muni-ui-css');
+
+        // Identidad del municipio: otro municipio publica la config y cambia nombre y escudo.
+        //   php artisan vendor:publish --tag=muni-ui-config
+        $this->publishes([
+            __DIR__.'/../config/muni-ui.php' => config_path('muni-ui.php'),
+        ], 'muni-ui-config');
 
         // Escudo oficial del municipio. `<x-muni::gob-escudo>` lo sirve desde
         // public/vendor/muni-ui/, así que hay que publicarlo en cada sistema:
