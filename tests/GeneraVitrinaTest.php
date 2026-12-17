@@ -69,7 +69,7 @@ function ejemplosDeVitrina(): array
         'timeline' => '<x-muni::timeline :items="['
             .'[\'title\' => \'Ingresada\', \'time\' => \'10:04\', \'datetime\' => \'2026-09-08T10:04:00-03:00\', \'tone\' => \'info\', \'actor\' => \'Ventanilla Única\'],'
             .'[\'title\' => \'Derivada a Obras\', \'time\' => \'11:20\', \'tone\' => \'ok\', \'description\' => \'Con el certificado de dominio adjunto.\'],'
-            .'[\'title\' => \'Observada por Obras\', \'time\' => \'15:47\', \'tone\' => \'warn\', \'actor\' => \'C. Bugueño\','
+            .'[\'title\' => \'Observada por Obras\', \'time\' => \'15:47\', \'tone\' => \'warn\', \'actor\' => \'M. Sánchez\','
             .' \'detail\' => \'Domicilio: Calle Uno 100 → Calle Dos 200\'],'
             .'[\'title\' => \'Rechazada por falta de antecedentes\', \'time\' => \'09:12\', \'tone\' => \'danger\'],'
             .'[\'title\' => \'En revisión del director\', \'time\' => \'12:30\', \'tone\' => \'accent\', \'current\' => true],'
@@ -80,7 +80,7 @@ function ejemplosDeVitrina(): array
         // reja mediría un componente que nadie usa así en producción.
         'pagination' => '<x-muni::pagination :current="3" :total="170" :url="fn (int $p) => \'?pagina=\'.$p" />',
         'skeleton' => '<x-muni::skeleton width="60%" /> <x-muni::skeleton height="80px" />',
-        'avatar' => '<x-muni::avatar name="Cesar Bugueño" />',
+        'avatar' => '<x-muni::avatar name="Marta Sánchez" />',
         'tabs' => '<x-muni::tabs :tabs="[\'Solicitante\', \'Documentos\']" label="Secciones de la solicitud">'
             .'<x-muni::tab-panel :index="0">Datos del solicitante.</x-muni::tab-panel>'
             .'<x-muni::tab-panel :index="1">Documentos adjuntos.</x-muni::tab-panel></x-muni::tabs>',

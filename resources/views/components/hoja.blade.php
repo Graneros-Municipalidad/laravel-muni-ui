@@ -5,7 +5,7 @@
      * ensucia el diffing de Livewire (DESIGN §10).
      */
     'id' => 'muni-hoja',
-    'organization' => 'Municipalidad de Graneros', // institución emisora en el encabezado
+    'organization' => null, // institución emisora; null = «Municipalidad de» + muni-ui.municipio.nombre
     /* Unidad emisora: «Dirección de Tránsito», «Oficina de Partes». */
     'unit' => null,
     /* Tipo de documento: «Acta de fiscalización», «Comprobante de ingreso». */
@@ -51,6 +51,7 @@
      que se fotocopia: la trazabilidad de la emisión vive en la bitácora. --}}
 
 @php
+    $organization = $organization ?? 'Municipalidad de '.(config('muni-ui.municipio.nombre') ?: 'Graneros');
     $baseId = trim((string) $id) !== '' ? trim((string) $id) : 'muni-hoja';
     $tituloId = $baseId.'-tipo';
 

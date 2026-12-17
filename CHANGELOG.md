@@ -12,7 +12,24 @@ volver a publicar artefactos, porque subir el `composer.json` no aplica nada por
 
 ## [Sin publicar]
 
-Nada que republicar: no cambia ningún componente, solo demos, ejemplos y documentación.
+Nada que republicar. Cambian `gob-bar`, `gob-escudo` y `hoja`, que se resuelven desde `vendor/`; quien no
+publique la config nueva ve exactamente lo mismo que antes («Municipalidad de Graneros» y su escudo).
+
+### Agregado
+
+- **Nombre y escudo del municipio desde config.** `config/muni-ui.php` define `muni-ui.municipio.nombre` y
+  `muni-ui.municipio.escudo` (por omisión, Graneros y `vendor/muni-ui/logo-graneros.png`). Los leen
+  `<x-muni::gob-bar>`, `<x-muni::gob-escudo>` y `<x-muni::hoja>` cuando no recibe `organization`. Otro municipio
+  la publica con `php artisan vendor:publish --tag=muni-ui-config` y cambia los dos valores; una config publicada
+  con valores vacíos sigue mostrando Graneros. La prop `src` del escudo sigue ganando sobre la config.
+
+### Corregido
+
+- **Demos sin correos que puedan llegar a un buzón.** Los ejemplos del catálogo (`input`, `pii`, `diff-campos`) y
+  `demo/wizard.html` usaban dominios registrables (`correo.cl`, `ejemplo.cl`, `example.cl`); pasan a
+  `@ejemplo.invalid` (RFC 6761). Una prueba nueva rechaza cualquier correo de `demo/` o `resources/` fuera de un
+  dominio reservado, salvo los buzones de oficina que el municipio publica. Las pruebas dejan de usar el nombre de
+  un funcionario real.
 
 ### Seguridad
 
