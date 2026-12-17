@@ -6,6 +6,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\NotificationMailbox;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -146,7 +147,7 @@ it('lista las solicitudes de un titular que no es Persona', function () {
         ->assertCanSeeTableRecords([$solicitud]);
 
     // Y el nombre sale del contrato, no de columnas adivinadas.
-    expect(SolicitudResource::etiquetaTitular($solicitud))->toBe('Ana Reyes Soto (Padrón '.$solicitud->titular->padron.')');
+    expect(SolicitudResource::etiquetaTitular($solicitud))->toBe('Ana Reyes Soto (•••)');
 });
 
 it('el buscador de titulares lo pone el adoptante', function () {
@@ -159,7 +160,7 @@ it('el buscador de titulares lo pone el adoptante', function () {
     // hubiera conservado la búsqueda por RUT de discapacidad, acá no habría
     // ningún resultado.
     expect(SolicitudResource::buscarTitulares('54321'))
-        ->toBe([$vecina->id => 'Marta Pino — Padrón 54321']);
+        ->toBe([$vecina->id => 'Marta Pino — •••']);
 });
 
 it('recibe una solicitud acreditando la identidad como lo decide el adoptante', function () {
@@ -763,4 +764,70 @@ it('la extensión en mayúsculas se reconoce igual', function () {
     $this->actingAs($this->resolutora);
 
     expect(SolicitudResource::acreditacion($solicitud)->headers->get('Content-Type'))->toBe('application/pdf');
+});
+
+// ─── La ruta del poder no la decide el navegador (Codex, 2026-12-01) ─────────
+
+/*
+ * Sin `preventFilePathTampering()`, Filament acepta en `acreditacion_path` un
+ * string que llega por Livewire tal cual: un funcionario con recepción podía
+ * fijar la ruta de un poder ya guardado (de otro expediente, o de otro sistema
+ * si comparten disco) y después descargarlo con «Descargar el poder» (IDOR).
+ * En el alta no hay registro previo, así que ninguna ruta escrita a mano es
+ * legítima: solo un archivo subido en esta misma petición.
+ */
+
+const RUTA_DE_OTRO_EXPEDIENTE = 'acreditaciones/poder-de-otro-expediente.pdf';
+
+/** @param array<array-key, mixed> $acreditacion el estado crudo del FileUpload */
+function altaDeApoderadaCon(Vecino $vecina, array $acreditacion): mixed
+{
+    return livewire(CreateSolicitud::class)
+        ->fillForm([
+            'titular_id' => $vecina->id,
+            'tipo' => TipoDeSolicitud::Acceso->value,
+            'detalle' => 'Lo pide su apoderada.',
+            'credencial' => (string) $vecina->padron,
+            'solicitante' => Solicitante::Apoderado->value,
+        ])
+        ->set('data.acreditacion_path', $acreditacion)
+        ->call('create');
+}
+
+it('el campo del poder tiene activada la protección contra rutas manipuladas', function () {
+    expect(campoAcreditacion()->shouldPreventFilePathTampering())->toBeTrue();
+});
+
+it('no acepta una ruta del disco escrita a mano en lugar de un archivo subido', function () {
+    Storage::fake('evidencia');
+    Storage::disk('evidencia')->put(RUTA_DE_OTRO_EXPEDIENTE, '%PDF-1.4 poder de otro expediente');
+    $vecina = vecino();
+
+    $this->actingAs($this->resolutora);
+
+    altaDeApoderadaCon($vecina, ['manipulada' => RUTA_DE_OTRO_EXPEDIENTE])
+        ->assertHasFormErrors(['acreditacion_path']);
+
+    expect(Solicitud::count())->toBe(0)
+        ->and(Solicitud::where('acreditacion_path', RUTA_DE_OTRO_EXPEDIENTE)->exists())->toBeFalse()
+        ->and(EntradaBitacora::where('evento', 'solicitud.registrada')->count())->toBe(0);
+});
+
+it('un poder subido de verdad se sigue recibiendo y queda en su propia ruta', function () {
+    Storage::fake('evidencia');
+    Storage::disk('evidencia')->put(RUTA_DE_OTRO_EXPEDIENTE, '%PDF-1.4 poder de otro expediente');
+    $vecina = vecino();
+
+    $this->actingAs($this->resolutora);
+
+    // Lista con índice 0: así simula Livewire una subida real en las pruebas.
+    altaDeApoderadaCon($vecina, [UploadedFile::fake()->create('poder.pdf', 20, 'application/pdf')])
+        ->assertHasNoFormErrors();
+
+    $solicitud = Solicitud::query()->sole();
+    $ruta = (string) $solicitud->acreditacion_path;
+
+    expect($ruta)->toStartWith('acreditaciones/')
+        ->and($ruta)->not->toBe(RUTA_DE_OTRO_EXPEDIENTE)
+        ->and(Storage::disk('evidencia')->exists($ruta))->toBeTrue();
 });
