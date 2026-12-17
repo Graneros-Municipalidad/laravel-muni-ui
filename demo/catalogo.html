@@ -6340,7 +6340,7 @@ ${r?'Expression: "'+r+`"
                     </td>
 
                     <td class="muni-dc__antes">
-                                                    <del class="muni-dc__val">antiguo@ejemplo.cl</del>
+                                                    <del class="muni-dc__val">antiguo@ejemplo.invalid</del>
                                             </td>
 
                     <td class="muni-dc__despues">
@@ -6506,7 +6506,7 @@ ${r?'Expression: "'+r+`"
                                 <summary>Código</summary>
                                 <div class="cat-code">
                                     <button type="button" class="cat-copy" @click="copiar($refs.src_diff_campos, $el)">Copiar</button>
-                                    <pre tabindex="0" x-ref="src_diff_campos"><span class="tk-x">&lt;x-muni::diff-campos</span> <span class="tk-a">caption</span>=<span class="tk-s">&quot;Cambios en la solicitud 4821&quot;</span> <span class="tk-a">:changes</span>=<span class="tk-s">&quot;[[&#039;field&#039; =&gt; &#039;telefono&#039;, &#039;label&#039; =&gt; &#039;Teléfono&#039;, &#039;after&#039; =&gt; &#039;+56 9 8765 4321&#039;, &#039;mono&#039; =&gt; true],[&#039;field&#039; =&gt; &#039;domicilio&#039;, &#039;label&#039; =&gt; &#039;Domicilio&#039;, &#039;before&#039; =&gt; &#039;Calle Uno 100&#039;, &#039;after&#039; =&gt; &#039;Calle Dos 200&#039;],[&#039;field&#039; =&gt; &#039;correo&#039;, &#039;label&#039; =&gt; &#039;Correo&#039;, &#039;before&#039; =&gt; &#039;antiguo@ejemplo.cl&#039;],[&#039;field&#039; =&gt; &#039;rut&#039;, &#039;label&#039; =&gt; &#039;RUT&#039;, &#039;before&#039; =&gt; &#039;12.345.678-9&#039;, &#039;after&#039; =&gt; &#039;12.345.678-9&#039;, &#039;mono&#039; =&gt; true],]&quot;</span>&gt;
+                                    <pre tabindex="0" x-ref="src_diff_campos"><span class="tk-x">&lt;x-muni::diff-campos</span> <span class="tk-a">caption</span>=<span class="tk-s">&quot;Cambios en la solicitud 4821&quot;</span> <span class="tk-a">:changes</span>=<span class="tk-s">&quot;[[&#039;field&#039; =&gt; &#039;telefono&#039;, &#039;label&#039; =&gt; &#039;Teléfono&#039;, &#039;after&#039; =&gt; &#039;+56 9 8765 4321&#039;, &#039;mono&#039; =&gt; true],[&#039;field&#039; =&gt; &#039;domicilio&#039;, &#039;label&#039; =&gt; &#039;Domicilio&#039;, &#039;before&#039; =&gt; &#039;Calle Uno 100&#039;, &#039;after&#039; =&gt; &#039;Calle Dos 200&#039;],[&#039;field&#039; =&gt; &#039;correo&#039;, &#039;label&#039; =&gt; &#039;Correo&#039;, &#039;before&#039; =&gt; &#039;antiguo@ejemplo.invalid&#039;],[&#039;field&#039; =&gt; &#039;rut&#039;, &#039;label&#039; =&gt; &#039;RUT&#039;, &#039;before&#039; =&gt; &#039;12.345.678-9&#039;, &#039;after&#039; =&gt; &#039;12.345.678-9&#039;, &#039;mono&#039; =&gt; true],]&quot;</span>&gt;
     Registro conservado 5 años. La exportación queda en la bitácora.
 <span class="tk-x">&lt;/x-muni::diff-campos</span>&gt;</pre>
                                 </div>
@@ -6817,7 +6817,7 @@ ${r?'Expression: "'+r+`"
         <span class="muni-pii__pendiente" x-show="pendiente" style="display:none;">Solicitando el dato…</span>
 
                     
-            <span class="muni-pii__real" x-show="revelado" >ana.soto@example.cl</span>
+            <span class="muni-pii__real" x-show="revelado" >ana.soto@ejemplo.invalid</span>
             </span>
 
     
@@ -6844,7 +6844,7 @@ ${r?'Expression: "'+r+`"
                                     <button type="button" class="cat-copy" @click="copiar($refs.src_pii, $el)">Copiar</button>
                                     <pre tabindex="0" x-ref="src_pii"><span class="tk-x">&lt;x-muni::pii</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;RUT&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;rut&quot;</span> <span class="tk-a">masked</span>=<span class="tk-s">&quot;12.***.***-9&quot;</span> <span class="tk-a">class</span>=<span class="tk-s">&quot;muni-num&quot;</span>&gt;12.345.678-9<span class="tk-x">&lt;/x-muni::pii</span>&gt;
 <span class="tk-x">&lt;x-muni::pii</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;Diagnóstico&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;diagnostico&quot;</span> /&gt;
-<span class="tk-x">&lt;x-muni::pii</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;Correo&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;correo&quot;</span> <span class="tk-a">masked</span>=<span class="tk-s">&quot;a****@example.cl&quot;</span> revealed&gt;ana.soto<span class="tk-d">@example</span>.cl<span class="tk-x">&lt;/x-muni::pii</span>&gt;</pre>
+<span class="tk-x">&lt;x-muni::pii</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;Correo&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;correo&quot;</span> <span class="tk-a">masked</span>=<span class="tk-s">&quot;a****@example.cl&quot;</span> revealed&gt;ana.soto<span class="tk-d">@ejemplo</span>.invalid<span class="tk-x">&lt;/x-muni::pii</span>&gt;</pre>
                                 </div>
                             </details>
                             <details>
@@ -7567,7 +7567,7 @@ ${r?'Expression: "'+r+`"
                             
             <span id="muni-email-error" style="display:flex;align-items:flex-start;gap:4px;font-size:11.5px;line-height:15px;font-weight:600;color:var(--muni-danger-fg);background:var(--muni-danger-bg);border-radius:var(--muni-radius-sm);padding:2px 6px;">
                 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="12" height="12" style="flex-shrink:0;margin-top:1px;"><path d="M8 2.5L15 14H1L8 2.5z" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 11.8v.2" stroke-linecap="round"/></svg>
-                <span>Ingresa un correo válido, p. ej. ana@correo.cl</span>
+                <span>Ingresa un correo válido, p. ej. ana@ejemplo.invalid</span>
             </span>
             </div>
 </div>
@@ -7581,7 +7581,7 @@ ${r?'Expression: "'+r+`"
                                     <button type="button" class="cat-copy" @click="copiar($refs.src_input, $el)">Copiar</button>
                                     <pre tabindex="0" x-ref="src_input"><span class="tk-x">&lt;x-muni::input</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;RUN&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;run&quot;</span> <span class="tk-a">placeholder</span>=<span class="tk-s">&quot;12.345.678-9&quot;</span> <span class="tk-a">hint</span>=<span class="tk-s">&quot;Con puntos y guion&quot;</span> required /&gt;
 <span class="tk-x">&lt;x-muni::input</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;Buscar&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;q&quot;</span> <span class="tk-a">placeholder</span>=<span class="tk-s">&quot;Nombre o RUT&quot;</span> <span class="tk-a">icon</span>=<span class="tk-s">&#039;&lt;svg viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; width=&quot;16&quot; height=&quot;16&quot;&gt;&lt;circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;6&quot;/&gt;&lt;path d=&quot;M18 18l-4.5-4.5&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&#039;</span> /&gt;
-<span class="tk-x">&lt;x-muni::input</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;Correo&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;email&quot;</span> <span class="tk-a">type</span>=<span class="tk-s">&quot;email&quot;</span> <span class="tk-a">value</span>=<span class="tk-s">&quot;ana@&quot;</span> <span class="tk-a">error</span>=<span class="tk-s">&quot;Ingresa un correo válido, p. ej. ana@correo.cl&quot;</span> /&gt;</pre>
+<span class="tk-x">&lt;x-muni::input</span> <span class="tk-a">label</span>=<span class="tk-s">&quot;Correo&quot;</span> <span class="tk-a">name</span>=<span class="tk-s">&quot;email&quot;</span> <span class="tk-a">type</span>=<span class="tk-s">&quot;email&quot;</span> <span class="tk-a">value</span>=<span class="tk-s">&quot;ana@&quot;</span> <span class="tk-a">error</span>=<span class="tk-s">&quot;Ingresa un correo válido, p. ej. ana@ejemplo.invalid&quot;</span> /&gt;</pre>
                                 </div>
                             </details>
                             <details>
@@ -18162,8 +18162,8 @@ ${r?'Expression: "'+r+`"
                                                         </tr>
                                                                                                             <tr>
                                                             <td>organization</td>
-                                                            <td>&#039;Municipalidad de Graneros&#039;</td>
-                                                            <td>institución emisora en el encabezado</td>
+                                                            <td>null</td>
+                                                            <td>institución emisora; null = «Municipalidad de» + muni-ui.municipio.nombre</td>
                                                         </tr>
                                                                                                             <tr>
                                                             <td>unit</td>

@@ -141,7 +141,7 @@
             <h2>Tus datos</h2><p class="sub">Ingresa tu RUT y autocompletamos lo que el municipio ya sabe de ti.</p>
             <div class="fg"><label class="lbl" for="wz-rut">RUT</label><input id="wz-rut" class="field" x-model="d.rut" @blur="autofill()" placeholder="12.345.678-5"><div class="hint" x-show="filled" style="color:var(--muni-ok-fg)">✓ Datos traídos del maestro de personas</div></div>
             <div class="row"><div class="fg"><label class="lbl" for="wz-nombres">Nombres</label><input id="wz-nombres" class="field" x-model="d.nombres"></div><div class="fg"><label class="lbl" for="wz-apellidos">Apellidos</label><input id="wz-apellidos" class="field" x-model="d.apellidos"></div></div>
-            <div class="row"><div class="fg"><label class="lbl" for="wz-correo">Correo</label><input id="wz-correo" class="field" x-model="d.email" placeholder="tu@correo.cl"></div><div class="fg"><label class="lbl" for="wz-telefono">Teléfono</label><input id="wz-telefono" class="field" x-model="d.fono" placeholder="+56 9 …"></div></div>
+            <div class="row"><div class="fg"><label class="lbl" for="wz-correo">Correo</label><input id="wz-correo" class="field" x-model="d.email" placeholder="tu@ejemplo.invalid"></div><div class="fg"><label class="lbl" for="wz-telefono">Teléfono</label><input id="wz-telefono" class="field" x-model="d.fono" placeholder="+56 9 …"></div></div>
         </div>
 
         <!-- PASO 2 -->
@@ -215,7 +215,7 @@ function wiz(){
         steps:['Datos','Documentos','Agenda','Confirmar'],
         d:{rut:'',nombres:'',apellidos:'',email:'',fono:'',doc1:'',doc2:'',slot:null},
         slots:[{id:1,h:'09:00',dia:'Lun 21'},{id:2,h:'10:30',dia:'Lun 21'},{id:3,h:'12:00',dia:'Mar 22'},{id:4,h:'09:00',dia:'Mié 23'},{id:5,h:'11:00',dia:'Jue 24'},{id:6,h:'15:30',dia:'Vie 25'}],
-        autofill(){ if(this.d.rut.replace(/\D/g,'').length>=7){ this.d.nombres='Juan Pablo'; this.d.apellidos='Soto Álvarez'; this.d.email='j.soto@correo.cl'; this.filled=true; } },
+        autofill(){ if(this.d.rut.replace(/\D/g,'').length>=7){ this.d.nombres='Juan Pablo'; this.d.apellidos='Soto Álvarez'; this.d.email='j.soto@ejemplo.invalid'; this.filled=true; } },
         slotLabel(){ const s=this.slots.find(x=>x.id===this.d.slot); return s?`${s.dia} · ${s.h}`:'—'; },
     };
 }

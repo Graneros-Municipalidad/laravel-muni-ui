@@ -16,8 +16,13 @@ La razón no es purismo. Es que el paquete se entrega a municipios distintos, y 
 uno se cambia redefiniendo tokens en el host. Un `#0f766e` escrito dentro de un componente es un
 color que ningún adoptante puede cambiar sin editar el paquete.
 
-**La única excepción son los invariantes institucionales**, y están enumerados: los nueve
-`--muni-gob-*`. Son la franja de la bandera y no cambian con el tema ni con el municipio.
+**La única excepción son los invariantes institucionales**, y están enumerados: los nueve `--muni-gob-*`. Son la
+franja de la bandera y **no cambian con el tema**.
+
+**Qué se parametriza por municipio.** El nombre y el escudo no son tokens: salen de `config('muni-ui.municipio.nombre')`
+y `config('muni-ui.municipio.escudo')` (por omisión, Graneros y `vendor/muni-ui/logo-graneros.png`), y los leen
+`<x-muni::gob-bar>` y `<x-muni::gob-escudo>`. Los nueve `--muni-gob-*` no se parametrizan: los hosts consumen, no
+redefinen. `<x-muni::hoja>` toma el mismo nombre si no recibe `organization`. Siguen fijos: `gob-footer`, el `home` de `gob-bar`, el `system` por omisión de `auth-shell` y `error-page`, el «GRA» de `topbar` y `auth-shell` y `$municipio` de `plantilla-pantalla`.
 
 ## 2. El catálogo de tokens
 

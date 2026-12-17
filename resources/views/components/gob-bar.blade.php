@@ -11,7 +11,7 @@
     <div class="muni-gob-bar__in">
         <a href="{{ $home }}" class="muni-gob-bar__brand">
             <x-muni::gob-escudo size="26" />
-            <span class="muni-gob-bar__name">Municipalidad de Graneros</span>
+            <span class="muni-gob-bar__name">Municipalidad de {{ config('muni-ui.municipio.nombre') ?: 'Graneros' }}</span>
         </a>
         @if ($system)
             <span class="muni-gob-bar__sep" aria-hidden="true">/</span>

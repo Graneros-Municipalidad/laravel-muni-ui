@@ -165,7 +165,7 @@ it('una miga sin espacios puede partirse y no desborda la pantalla angosta', fun
     $regla = reglaDeMigas($css, '.muni-crumb ');
 
     expect(str_contains($regla, 'overflow-wrap:anywhere') && str_contains($regla, 'min-width:0'))->toBeTrue(
-        'Un folio largo sin espacios («Certificado…20260412Bugueno») no puede partirse: medido en Chromium y '.
+        'Un folio largo sin espacios («Certificado…20260412PerezSo») no puede partirse: medido en Chromium y '.
         'Firefox a 390px de ancho, la página desbordaba 120px en horizontal.'
     );
 });
@@ -440,7 +440,7 @@ it('genera el banco de navegador en build/migas-de-ruta/', function () {
         .'</x-muni::page-header>'
         .'<x-muni::breadcrumb aria-label="Ruta del expediente" id="ruta-larga" :items="['
         ."['label' => 'Inicio', 'url' => '#panel'],"
-        ."['label' => 'CertificadoDeDiscapacidad20260412BuguenoMellaSolicitudExtensa'],"
+        ."['label' => 'CertificadoDeDiscapacidad20260412PerezSotoValSolicitudExtensa'],"
         .']" />'
         .'<p>Contenido de la solicitud.</p>'
     );
