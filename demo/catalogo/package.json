@@ -10,7 +10,7 @@
   "devDependencies": {
     "alpinejs": "3.17.6",
     "axe-core": "4.14.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "@alpinejs/focus": "3.17.6"
   }
 }
