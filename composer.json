@@ -9,7 +9,7 @@
         "illuminate/view": "^12.0|^13.0"
     },
     "require-dev": {
-        "filament/filament": "^5.10",
+        "filament/filament": "^5.12.5",
         "muni-graneros/laravel-muni-shared": "^1.27",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0",
@@ -41,7 +41,12 @@
         "filament/filament": "Para usar el plugin MuniPanel que viste los paneles con la identidad municipal."
     },
     "conflict": {
-        "filament/filament": ">=5.0 <5.10.1"
+        "egulias/email-validator": "<4.0.7",
+        "filament/filament": ">=5.0 <5.12.5",
+        "filament/actions": ">=5.0 <5.12.5",
+        "filament/forms": ">=5.0 <5.12.5",
+        "livewire/livewire": ">=4.0 <4.4.14",
+        "masterminds/html5": "<2.15.1"
     },
     "config": {
         "allow-plugins": {
