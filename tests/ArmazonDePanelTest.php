@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Js;
 
 /**
  * EL ARMAZÓN DE PANEL: `dashboard-shell` + `sidebar`.
@@ -562,8 +563,9 @@ it('el diálogo superpuesto lleva la navegación dentro, con el mismo nombre', f
     // consumidor: si pone su aria-label, el de adentro no puede seguir diciendo
     // «Navegación principal».
     $propio = Blade::render('<x-muni::sidebar aria-label="Menú de Rentas" />');
+    $nombreEnAlpine = Js::from('Menú de Rentas')->toHtml();
 
-    expect(str_contains(etiquetaDelArmazon($propio, 'div', 'muni-sb__inner'), 'Menú de Rentas'))->toBeTrue(
+    expect(str_contains(etiquetaDelArmazon($propio, 'div', 'muni-sb__inner'), $nombreEnAlpine))->toBeTrue(
         'El landmark interno ignora el aria-label del consumidor y anuncia otro nombre que el diálogo.'
     );
 });
