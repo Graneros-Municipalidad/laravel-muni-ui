@@ -12,7 +12,7 @@ panel de datos (topbar, KPIs, tabla densa, filtros, badges).
 | Versión publicada | **0.24.0** (etiqueta `v0.24.0`, 2026-12-01) | `git tag`; `main` en `1ec74f8`, `develop` en `5e4b711` |
 | PHP | `^8.3` (CI en 8.4) | `composer.json`, `.github/workflows/ci.yml` |
 | Laravel | `illuminate/support` e `illuminate/view` `^12.0\|^13.0` | `composer.json` |
-| Filament | `^5.10`, solo para `MuniPanel` y `FiltroDeFecha` (dependencia sugerida, no obligatoria) | `composer.json` (`require-dev` y `suggest`) |
+| Filament | `^5.12.5`, solo para `MuniPanel` y `FiltroDeFecha` (dependencia sugerida, no obligatoria) | `composer.json` (`require-dev` y `suggest`) |
 | Livewire | no es dependencia: los componentes son Blade y funcionan en Livewire 3 y 4 | `composer.json`, `registry.json` |
 | Componentes | 90 | `resources/views/components/*.blade.php` y `registry.json`, contados |
 | Pruebas | 1.153 casos `it`/`test` declarados en 83 archivos de Pest, más 15 bancos de navegador en `tests/navegador/` | contados sobre `develop`; los datasets multiplican lo que se ejecuta |
@@ -87,7 +87,7 @@ acento.
 ## Requisitos
 
 - PHP 8.3+, Laravel 12 o 13
-- Filament 5.10+ solo si se usa `MuniPanel` o `FiltroDeFecha`
+- Filament 5.12.5+ (rama 5) solo si se usa `MuniPanel` o `FiltroDeFecha`
 - Alpine 3 con el plugin Focus para los componentes interactivos (viene con Livewire y Filament)
 - Tailwind CSS **v4** (usa `@theme`, `@custom-variant`, `@source`)
 - Fuentes self-hosted (recomendado): `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`,
